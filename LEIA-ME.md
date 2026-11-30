@@ -60,6 +60,7 @@ Tudo salva sozinho. Depois de sincronizado, o quadro vira uma linha só.
 - **Para desligar de verdade:** botão **Desligar**, no topo do painel.
 - **Status no canto esquerdo:** o cartão da Twitch fica verde (ao vivo), cinza (offline, lendo o chat) ou vermelho (desconectado). O do Spotify fica verde (tocando), amarelo (pausado) ou vermelho (fechado ou desconectado). Clique num deles pra conferir a conexão. Se o login não valer mais, abre a Sincronização. Pra saber se a live está no ar, o app precisa do passo 3 (entrar na Twitch).
 - **A janela tem tamanho fixo** (900 × 650). Se alguém puxar a borda, ela volta sozinha pro tamanho certo.
+- **Idioma:** o botão com o globo, no topo do painel, troca entre português, inglês e espanhol. As respostas do bot no chat seguem o mesmo idioma. No **Automático**, o app usa o idioma do Windows.
 - **Novidades:** quando o app abre numa versão nova, aparece uma vez uma janela com o que mudou. É só clicar em **Entendi**.
 
 ## Como a fila funciona
@@ -70,23 +71,23 @@ Se o streamer adicionar músicas direto pelo app do Spotify, elas tocam do jeito
 
 ## Comandos do chat
 
-| Comando | Quem pode | O que faz |
-|---|---|---|
-| `!sr música - artista` (ou `!música`, `!musica`, `!songrequest`) | todos | pede uma música. Também aceita link de música do Spotify |
-| `!song` ou `!tocando` | todos | mostra o que está tocando, quem pediu e o link |
-| `!fila` | todos | mostra as próximas 3 e a posição do seu pedido |
-| `!remover`, `!wrongsong` ou `!errada` | todos | tira o seu último pedido |
-| `!voteskip` | todos | vota pra pular (3 votos, dá pra mudar) |
-| `!volume` | todos | mostra o volume |
-| `!volume 50`, `!vol+`, `!vol-` | mods (dá pra liberar) | muda o volume, até o máximo escolhido |
-| `!furarfila música` | subs, VIPs e mods (dá pra mudar) | pede uma música na frente da fila |
-| `!earrape` | subs, VIPs e mods (dá pra mudar) | volume no máximo por alguns segundos, depois volta sozinho |
-| `!remover @fulano` | mods | tira o último pedido do fulano |
-| `!skip` ou `!pular` | mods | pula a música atual (viewer que tentar recebe a dica do `!voteskip`) |
-| `!sroff` / `!sron` | mods | fecha / abre os pedidos |
+| Comando | O que faz |
+|---|---|
+| `!sr música - artista` (ou `!música`, `!musica`, `!songrequest`) | pede uma música. Também aceita link de música do Spotify |
+| `!song` ou `!tocando` | mostra o que está tocando, quem pediu e o link |
+| `!fila` | mostra as próximas 3 e a posição do seu pedido |
+| `!voteskip` | vota pra pular (3 votos, dá pra mudar) |
+| `!skip` ou `!pular` | pula a música atual (quem não pode recebe a dica do `!voteskip`) |
+| `!remover`, `!wrongsong` ou `!errada` | tira o seu último pedido |
+| `!remover @fulano` | tira o último pedido do fulano |
+| `!repeat` | toca a música atual de novo, logo depois dela (uma vez por música) |
+| `!furarfila música` | pede uma música na frente da fila |
+| `!volume` | mostra o volume |
+| `!volume 50`, `!vol+`, `!vol-` | muda o volume, até o máximo escolhido |
+| `!earrape` | volume no máximo por alguns segundos, depois volta sozinho |
+| `!sron` / `!sroff` | abre / fecha os pedidos |
 
-Onde diz **mods**, vale moderador, Moderador Líder e o dono do canal.
-Os nomes dos comandos mudam em **Configuração → Nomes dos comandos**. Quem pode pedir muda em **Moderação → Regras de pedidos**. Quem usa o volume, o `!furarfila` e o `!earrape` muda em **Moderação → Volume e Comandos Especiais**.
+Quem pode usar cada comando muda em **Moderação → Permissões dos comandos**: marque Viewers, Subs ou VIPs em cada um. Mods, Moderador Líder e o dono do canal sempre podem tudo. Os nomes dos comandos mudam em **Configuração → Nomes dos comandos**, e quem pode pedir música muda em **Moderação → Regras de pedidos**.
 
 ## Pontos do canal
 
@@ -116,6 +117,8 @@ Também continua existindo o arquivo `tocando_agora.txt`, pra quem prefere uma f
 1. Em **Configuração → Stream Deck**, clique em **Criar atalhos**. Abre uma pasta com um atalho pra cada comando: tocar/pausar, pular, voltar, banir a atual, abrir/fechar pedidos, volume +10, volume -10 e earrape.
 2. No programa do Stream Deck (ex.: o da Fifine D6/AmpliGame), **arraste cada atalho pra um botão** (ou use a ação de abrir programa/arquivo e escolha o atalho).
 3. Apertar o botão manda o comando pro StreamBeats que já está aberto, sem abrir janela.
+
+**Não funcionou?** No painel, clique em **Testar** ao lado do comando: ele abre o atalho do mesmo jeito que o Stream Deck faz e avisa se o comando chegou. Se funcionar no Testar e não no botão, o problema é no programa do Stream Deck: use a ação de abrir arquivo/programa e escolha o atalho. Se o app mudar de pasta ou de nome, os atalhos são refeitos sozinhos (aí é só arrastar de novo pro botão, se algum parar).
 
 O **Pular** daqui respeita a fila de pedidos. As teclas de mídia comuns pulam pra próxima da playlist do Spotify. Os atalhos só funcionam no próprio PC, com uma chave que o app guarda na pasta dele (`controle.chave`).
 

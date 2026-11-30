@@ -218,7 +218,16 @@
   .icone:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
   .controles-dir .volume { display: flex; align-items: center; gap: 8px; flex: 0 1 170px; min-width: 100px; color: var(--suave); cursor: pointer; }
   .volume .ic { flex-shrink: 0; }
-  .volume input { flex: 1 1 auto; width: 100%; min-width: 0; margin: 0; accent-color: var(--verde); cursor: pointer; }
+  /* barra de volume do próprio app: trilho fino com a parte cheia em verde e a bolinha que cresce ao segurar */
+  .volume input { --v: 50%; flex: 1 1 auto; width: 100%; min-width: 0; height: 20px; margin: 0; cursor: pointer; background: transparent; appearance: none; -webkit-appearance: none; }
+  .volume input::-webkit-slider-runnable-track { height: 4px; border-radius: 99px;
+    background: linear-gradient(to right, var(--verde) var(--v), rgba(255, 255, 255, .14) var(--v)); }
+  .volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; border: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .55); transition: transform 160ms var(--ease-out), box-shadow 160ms ease; }
+  .volume input:hover::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 1px 4px rgba(0, 0, 0, .55), 0 0 0 5px rgba(30, 215, 96, .16); }
+  .volume input:active::-webkit-slider-thumb { transform: scale(1.22); box-shadow: 0 1px 4px rgba(0, 0, 0, .55), 0 0 0 7px rgba(30, 215, 96, .2); }
+  .volume input:focus-visible { outline: none; }
+  .volume input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--roxo-claro); }
   .linha-info { font-size: 12.5px; color: var(--suave); margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; }
   .linha-info:empty { display: none; }
   #aparelho { color: var(--amarelo-claro); font-weight: 500; }
@@ -306,8 +315,10 @@
   label.campo > span:not(.com-unidade) { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* unidade fixa dentro do campo (seg, min, %): a pessoa digita só o número */
   .com-unidade { position: relative; display: block; }
-  .com-unidade input { padding-right: 46px; appearance: textfield; -moz-appearance: textfield; }
-  .com-unidade input::-webkit-inner-spin-button, .com-unidade input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .com-unidade input { padding-right: 46px; }
+  /* campos de número sem as setinhas padrão do Windows (dá pra usar a rodinha do mouse e as setas do teclado) */
+  input[type=number] { appearance: textfield; -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .com-unidade > i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 13px; color: var(--fraco); pointer-events: none; }
   label.campo small, .dica { display: block; color: var(--suave); font-size: 12px; margin-top: 4px; line-height: 1.45; }
   .campos2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 14px; }
@@ -324,7 +335,25 @@
     opacity: 0; pointer-events: none; transform: translate(-4px, -50%) rotate(45deg); transition: opacity 120ms ease, transform 160ms var(--ease-out); }
   .com-dica:hover::after, .com-dica:focus-within::after { opacity: 1; transform: translate(0, -50%); transition-delay: 120ms; }
   .com-dica:hover::before, .com-dica:focus-within::before { opacity: 1; transform: translate(0, -50%) rotate(45deg); transition-delay: 120ms; }
-  .check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--roxo); flex: none; cursor: pointer; }
+  /* caixinhas de marcar do próprio app (no lugar do quadrado padrão do Windows):
+     cantos redondos, roxa quando marcada, o check "cresce" do centro e a caixa afunda um pouco no clique */
+  .check input, table.perm input {
+    appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 1px 0 0; cursor: pointer; vertical-align: middle;
+    border-radius: 6px; border: 1.5px solid rgba(255, 255, 255, .22); background-color: rgba(8, 7, 14, .55);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: center; background-size: 0 0;
+    transition: background-color 160ms var(--ease-out), border-color 160ms ease, box-shadow 160ms ease, background-size 200ms var(--ease-out), transform 140ms var(--ease-out); }
+  .check input:hover, table.perm input:hover { border-color: rgba(185, 148, 255, .6); background-color: rgba(145, 71, 255, .1); }
+  .check input:active, table.perm input:active { transform: scale(.88); }
+  .check input:checked, table.perm input:checked {
+    background-color: var(--roxo); border-color: rgba(205, 175, 255, .55); background-size: 13px 13px;
+    box-shadow: 0 0 0 3px rgba(145, 71, 255, .16), 0 4px 12px -4px rgba(145, 71, 255, .85); }
+  .check input:checked:hover, table.perm input:checked:hover { background-color: #9d5bff; }
+  .check input:focus-visible, table.perm input:focus-visible { outline: 2px solid var(--roxo-claro); outline-offset: 2px; border-radius: 6px; }
+  /* travada porque "Viewers" já inclui todo mundo: marcada, mas apagada */
+  .check input:disabled, table.perm input:disabled { cursor: default; transform: none; }
+  .check input:disabled:checked, table.perm input:disabled:checked { background-color: rgba(145, 71, 255, .32); border-color: rgba(185, 148, 255, .18); box-shadow: none; opacity: .75; }
+  .check input:disabled:not(:checked), table.perm input:disabled:not(:checked) { opacity: .4; }
   .check > span { font-weight: 600; }
   .check small { display: block; color: var(--suave); font-size: 12.5px; font-weight: 400; margin-top: 1px; }
 
@@ -344,7 +373,14 @@
   .passo.feito .num { background: var(--verde-fundo); border-color: rgba(30, 215, 96, .3); color: var(--verde); }
   .passo h3 { margin: 3px 0 10px; font-size: 15px; font-weight: 650; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   details.passos-box { background: rgba(255, 255, 255, .03); border: 1px solid var(--borda); border-radius: var(--raio-p); padding: 9px 12px; margin-bottom: 12px; }
-  details.passos-box summary { cursor: pointer; font-weight: 600; color: var(--roxo-claro); border-radius: 6px; }
+  details.passos-box summary { cursor: pointer; font-weight: 600; color: var(--roxo-claro); border-radius: 6px; list-style: none; display: flex; align-items: center; gap: 8px; user-select: none; }
+  details.passos-box summary::-webkit-details-marker { display: none; }
+  /* setinha no mesmo estilo dos outros ícones (no lugar do triângulo padrão), vira pra baixo quando abre */
+  details.passos-box summary::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; transition: transform 200ms var(--ease-out);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  details.passos-box[open] > summary::before { transform: rotate(90deg); }
+  details.passos-box summary:hover { color: #d4bcff; }
   .passos { margin: 10px 0 4px; padding-left: 20px; color: #d6d4e0; }
   .passos li { margin-bottom: 7px; }
   .passos li::marker { color: var(--fraco); }
@@ -381,7 +417,7 @@
   .lista-deck li span { flex: 1; font-weight: 500; font-size: 13px; }
 
   /* registro / histórico: barra discreta no rodapé, fechada por padrão */
-  .registro { font: 12.5px/1.75 "Cascadia Mono", Consolas, monospace; background: #0a0910; border: 1px solid rgba(255, 255, 255, .08); border-left: 3px solid var(--roxo);
+  .registro { font: 12.5px/1.75 "Cascadia Mono", Consolas, monospace; background: #0a0910; border: 1px solid rgba(145, 71, 255, .22);
     border-radius: 12px; padding: 10px 14px; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: #e6e4ef; }
   .rodape-log { flex: none; position: relative; z-index: 1; margin-top: 10px; border-radius: 12px; background: rgba(17, 14, 27, .94);
     border: 1px solid var(--borda-forte); box-shadow: 0 -12px 30px -14px rgba(0, 0, 0, .8); backdrop-filter: blur(10px); }
@@ -396,6 +432,9 @@
   .registro .h { color: var(--fraco); }
 
   /* interruptor */
+  .idioma { position: relative; display: inline-flex; align-items: center; flex: none; color: var(--suave); }
+  .idioma .ic { position: absolute; left: 10px; pointer-events: none; }
+  .idioma select { width: auto; padding: 6px 30px 6px 32px; font-size: 13px; font-weight: 600; background-position: right 8px center; background-size: 14px 14px; }
   .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--texto); user-select: none; white-space: nowrap; flex: none; }
   .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .switch b { width: 44px; height: 24px; border-radius: 99px; background: #3a2630; position: relative; flex: none; transition: background-color 200ms ease; }
@@ -410,8 +449,9 @@
 
   /* avisos */
   .toast { position: fixed; right: 18px; bottom: 18px; max-width: 420px; background: #221f2d; border: 1px solid var(--borda-forte); padding: 11px 16px; border-radius: 12px; box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .8);
-    opacity: 0; transform: translateY(12px); transition: opacity 240ms var(--ease-out), transform 300ms var(--ease-out); pointer-events: none; z-index: 30; }
-  .toast.mostrar { opacity: 1; transform: none; }
+    opacity: 0; transform: translateY(8px) scale(.98); transition: opacity 180ms ease, transform 200ms var(--ease-out); pointer-events: none; z-index: 30; }
+  /* entra com calma, sai rápido */
+  .toast.mostrar { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out), transform 300ms var(--ease-out); }
   #foraDoAr { position: fixed; inset: 0; z-index: 20; background: rgba(8, 7, 12, .94); backdrop-filter: blur(6px); display: grid; place-items: center; text-align: center; padding: 24px; }
   #foraDoAr h2 { font-size: 22px; margin: 14px 0 8px; display: block; }
   #foraDoAr p { color: var(--suave); margin: 0; line-height: 1.6; }
@@ -433,11 +473,33 @@
   @keyframes fundoEntra { from { opacity: 0; } }
 
   /* ajuda */
+  table.perm { width: 100%; border-collapse: collapse; }
+  table.perm th { font-size: 12px; color: var(--suave); font-weight: 600; text-align: center; padding: 0 4px 8px; }
+  table.perm th:first-child { text-align: left; }
+  table.perm td { padding: 8px 4px; border-top: 1px solid var(--borda); transition: background-color 120ms ease; }
+  table.perm td:not(:first-child) { text-align: center; width: 72px; }
+  table.perm td:first-child { font-weight: 600; padding-left: 8px; border-radius: 8px 0 0 8px; }
+  table.perm td:last-child { border-radius: 0 8px 8px 0; }
+  table.perm tbody tr:hover td { background: rgba(255, 255, 255, .03); }
+  table.perm .perm-cmd { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  table.perm .perm-cmd code { font-size: 12.5px; font-weight: 600; color: #e6dcff; white-space: nowrap; }
+  table.perm .perm-sep { flex: none; width: 2px; height: 16px; border-radius: 2px; background: rgba(145, 71, 255, .55); }
+  table.perm .perm-desc { font-weight: 500; color: #d6d1e4; }
+  /* linha nova de assunto: um respiro a mais entre os grupos (o que toca, pular, pedidos, volume, abrir/fechar) */
+  table.perm tbody tr:nth-child(3) td, table.perm tbody tr:nth-child(5) td, table.perm tbody tr:nth-child(9) td, table.perm tbody tr:nth-child(11) td { border-top-color: rgba(255, 255, 255, .13); }
+  table.perm input { margin: 0; }
   table.cmds { width: 100%; border-collapse: collapse; }
-  table.cmds td { padding: 9px 6px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  /* comando primeiro, barrinha roxa e o que ele faz; quem pode usar fica na ponta direita */
+  table.cmds td { padding: 9px 6px; border-bottom: 1px solid var(--borda); vertical-align: middle; transition: background-color 120ms ease; }
   table.cmds tr:last-child td { border-bottom: none; }
-  table.cmds td:first-child { width: 46%; line-height: 1.9; }
-  table.cmds td:nth-child(2) { color: var(--suave); white-space: nowrap; }
+  table.cmds tr.grupo td { border-top: 1px solid rgba(255, 255, 255, .13); }
+  table.cmds tbody tr:hover td { background: rgba(255, 255, 255, .03); }
+  table.cmds td.c { width: 40%; line-height: 1.9; padding-left: 8px; border-radius: 8px 0 0 8px; }
+  table.cmds td.c code { font-weight: 600; color: #e6dcff; }
+  table.cmds td.d { color: #d6d1e4; }
+  table.cmds .cmd-desc { display: flex; align-items: center; gap: 10px; }
+  table.cmds .perm-sep { flex: none; width: 2px; height: 16px; border-radius: 2px; background: rgba(145, 71, 255, .55); }
+  table.cmds td.q { color: var(--suave); white-space: nowrap; text-align: right; padding-right: 10px; font-size: 12.5px; border-radius: 0 8px 8px 0; }
   table.cmds code { white-space: nowrap; }
   .recompensa { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--borda); }
   .recompensa:last-of-type { border-bottom: none; }
@@ -505,6 +567,10 @@
       <h1 class="titulo-aba" id="tituloAba">Reprodução</h1>
       <div class="espaco"></div>
       <button class="botao pequeno verde" id="btAtualizacao" hidden><i class="ic p" data-ic="download"></i><span></span></button>
+      <label class="idioma" title="Idioma do app e das respostas do bot no chat">
+        <i class="ic p" data-ic="globo"></i>
+        <select id="idioma" aria-label="Idioma"><option value="auto">Automático</option><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select>
+      </label>
       <label class="switch" title="Abrir ou fechar os pedidos do chat">
         <input type="checkbox" id="abertos" checked><b></b><span id="abertosTxt">Pedidos Abertos</span>
       </label>
@@ -588,15 +654,22 @@
             <summary class="bloco-titulo"><i class="ic" data-ic="volume"></i>Volume e Comandos Especiais<i class="ic seta" data-ic="seta"></i></summary>
             <div class="corpo">
               <div class="campos2">
-                <label class="campo"><span>Quem muda o volume</span>
-                  <select name="permissao_volume"><option value="mods">Só mods</option><option value="subs">Subs, VIPs e mods</option><option value="todos">Todos</option></select></label>
                 <label class="campo"><span>Volume máximo pelo chat</span><span class="com-unidade"><input type="number" name="volume_max_chat" min="0" max="100"><i>%</i></span><small>O earrape ignora esse limite.</small></label>
-                <label class="campo"><span>Quem usa !earrape e !furarfila</span>
-                  <select name="permissao_extras"><option value="desligado">Ninguém (desligado)</option><option value="mods">Só mods</option><option value="vips">VIPs e mods</option><option value="subs">Subs, VIPs e mods</option><option value="todos">Todos</option></select></label>
                 <label class="campo"><span>Duração do earrape</span><span class="com-unidade"><input type="number" name="earrape_segundos" min="1" max="60"><i>seg</i></span></label>
                 <label class="campo"><span>Tempo de recarga do earrape</span><span class="com-unidade"><input type="number" name="earrape_espera_minutos" min="0"><i>min</i></span></label>
                 <label class="campo"><span>Tempo de recarga para furar fila</span><span class="com-unidade"><input type="number" name="furarfila_espera_minutos" min="0"><i>min</i></span></label>
               </div>
+            </div>
+          </details>
+
+          <details class="bloco" open id="secPermissoes">
+            <summary class="bloco-titulo"><i class="ic" data-ic="escudo"></i>Permissões dos comandos<i class="ic seta" data-ic="seta"></i></summary>
+            <div class="corpo">
+              <p class="dica" style="margin-top:0">Mods, Moderador Líder e o dono do canal sempre podem tudo. Marque quem mais pode usar cada comando.</p>
+              <table class="perm">
+                <thead><tr><th>Comando</th><th>Viewers</th><th>Subs</th><th>VIPs</th></tr></thead>
+                <tbody id="tabelaPerm"></tbody>
+              </table>
             </div>
           </details>
 
@@ -754,7 +827,7 @@
               </ol>
               <div class="linha"><button class="botao roxo" type="button" id="criarAtalhos"><i class="ic p" data-ic="pasta"></i>Criar atalhos</button></div>
               <ul class="lista-deck" id="listaDeck"></ul>
-              <small class="dica">O "Pular música" daqui respeita a fila de pedidos. As teclas de mídia comuns pulam pra próxima da playlist do Spotify.</small>
+              <small class="dica">Não funcionou no Stream Deck? Clique em <b>Testar</b>: se funcionar aqui, o problema está no programa do Stream Deck (use a ação de abrir arquivo e escolha o atalho). O "Pular música" daqui respeita a fila de pedidos; as teclas de mídia comuns pulam pra próxima da playlist do Spotify.</small>
             </div>
           </details>
 
@@ -775,18 +848,19 @@
               <p class="dica" style="margin-top:0">Separe por vírgula. Ex.: <code>!sr, !música</code></p>
               <div class="campos2">
                 <label class="campo"><span>Pedir música</span><input type="text" data-cmd="pedir"></label>
+                <label class="campo"><span>Tirar meu pedido</span><input type="text" data-cmd="remover"></label>
                 <label class="campo"><span>O que está tocando</span><input type="text" data-cmd="tocando"></label>
                 <label class="campo"><span>Ver a fila</span><input type="text" data-cmd="fila"></label>
-                <label class="campo"><span>Tirar meu pedido</span><input type="text" data-cmd="remover"></label>
                 <label class="campo"><span>Votar para pular</span><input type="text" data-cmd="voteskip"></label>
+                <label class="campo"><span>Pular</span><input type="text" data-cmd="pular"></label>
+                <label class="campo"><span>Repetir a música</span><input type="text" data-cmd="repetir"></label>
+                <label class="campo"><span>Furar fila</span><input type="text" data-cmd="furarfila"></label>
                 <label class="campo"><span>Volume</span><input type="text" data-cmd="volume"></label>
+                <label class="campo"><span>Earrape</span><input type="text" data-cmd="earrape"></label>
                 <label class="campo"><span>Subir volume</span><input type="text" data-cmd="volmais"></label>
                 <label class="campo"><span>Baixar volume</span><input type="text" data-cmd="volmenos"></label>
-                <label class="campo"><span>Furar fila</span><input type="text" data-cmd="furarfila"></label>
-                <label class="campo"><span>Earrape</span><input type="text" data-cmd="earrape"></label>
-                <label class="campo"><span>Pular (mods)</span><input type="text" data-cmd="pular"></label>
-                <label class="campo"><span>Abrir pedidos (mods)</span><input type="text" data-cmd="abrir"></label>
-                <label class="campo"><span>Fechar pedidos (mods)</span><input type="text" data-cmd="fechar"></label>
+                <label class="campo"><span>Abrir pedidos</span><input type="text" data-cmd="abrir"></label>
+                <label class="campo"><span>Fechar pedidos</span><input type="text" data-cmd="fechar"></label>
               </div>
             </div>
           </details>
@@ -871,6 +945,7 @@ const ICONES = {
   pular: '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
   voltar: '<polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/>',
   ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  globo: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   topo: '<path d="M5 3h14"/><path d="m18 13-6-6-6 6"/><path d="M12 7v14"/>',
   volume: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
@@ -991,6 +1066,91 @@ async function copiar(texto) {
 $$('.copiar').forEach((el) => el.onclick = () => copiar(el.textContent));
 $$('[data-copiar-campo]').forEach((b) => b.onclick = () => copiar($('#' + b.dataset.copiarCampo).value));
 
+// ------------------------------------------------ idioma
+function criarTradutor(frases, coluna) {
+  const exatos = new Map(); const ancorados = []; const soltos = [];
+  const escapar = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const f of frases) {
+    const pt = f[0]; const tr = f[coluna];
+    if (!tr || tr === pt) continue;
+    if (!/\{\d+\}/.test(pt)) { exatos.set(pt, tr); if (pt.length >= 12) soltos.push({ pt, tr }); continue; }
+    const fonte = pt.split(/(\{\d+\})/).map((p) => (/^\{\d+\}$/.test(p) ? '(.+?)' : escapar(p))).join('');
+    ancorados.push({ pt, re: new RegExp('^' + fonte + '$', 's'), tr });
+    if (!/^\{\d+\}|\{\d+\}$/.test(pt)) soltos.push({ pt, re: new RegExp(fonte, 's'), tr });
+  }
+  ancorados.sort((a, b) => b.pt.length - a.pt.length);
+  soltos.sort((a, b) => b.pt.length - a.pt.length);
+  // pedaço capturado só é traduzido se for uma expressão curta conhecida (ex.: "subs e mods"), nunca um nome de música
+  const captura = (c) => (c && c.length < 25 && /^[a-z]/.test(c) && exatos.has(c) ? exatos.get(c) : c);
+  const preencher = (tr, m) => tr.replace(/\{(\d+)\}/g, (_, k) => captura(m[Number(k)]));
+  const cache = new Map();
+  function traduzirLimpo(s) {
+    if (exatos.has(s)) return exatos.get(s);
+    for (const a of ancorados) { const m = a.re.exec(s); if (m) return preencher(a.tr, m); }
+    let r = s;
+    for (const p of soltos) {
+      if (p.re) r = r.replace(p.re, (...m) => preencher(p.tr, m));
+      else if (r.includes(p.pt)) r = r.split(p.pt).join(p.tr);
+    }
+    return r;
+  }
+  return function traduzir(texto) {
+    if (typeof texto !== 'string' || !/[A-Za-zÀ-ú]/.test(texto)) return texto;
+    if (cache.has(texto)) return cache.get(texto);
+    const ini = texto.match(/^\s*/)[0]; const fim = texto.match(/\s*$/)[0];
+    let s = texto.trim();
+    let r = traduzirLimpo(s);
+    if (r === s && /\s{2,}|\n/.test(s)) { const u = s.replace(/\s+/g, ' '); const r2 = traduzirLimpo(u); if (r2 !== u) r = r2; }
+    const out = ini + r + fim;
+    if (cache.size > 3000) cache.clear();
+    cache.set(texto, out);
+    return out;
+  };
+}
+let traduzir = null;
+const textosOriginais = new WeakMap(); // nó de texto -> [texto em português, texto mostrado]
+const ATRIBUTOS_TRADUZIDOS = ['title', 'placeholder', 'data-dica', 'aria-label'];
+function traduzirNo(no) {
+  if (no.nodeType === 3) {
+    const atual = no.nodeValue;
+    const visto = textosOriginais.get(no);
+    if (visto && visto[1] === atual) return;
+    const tr = traduzir(atual);
+    textosOriginais.set(no, [atual, tr]);
+    if (tr !== atual) no.nodeValue = tr;
+    return;
+  }
+  if (no.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(no.tagName) || no.closest('[translate="no"]')) return;
+  for (const a of ATRIBUTOS_TRADUZIDOS) {
+    const v = no.getAttribute(a);
+    if (v) { const tr = traduzir(v); if (tr !== v) no.setAttribute(a, tr); }
+  }
+  if (no.tagName === 'TEXTAREA') return; // o que o streamer escreveu não é traduzido
+  for (const filho of no.childNodes) traduzirNo(filho);
+}
+async function ligarIdioma(idioma) {
+  if (idioma === 'pt' || traduzir) return;
+  try {
+    const d = await (await fetch('/idiomas.json')).json();
+    traduzir = criarTradutor(d.frases, idioma === 'en' ? 1 : 2);
+  } catch { return; }
+  document.documentElement.lang = idioma;
+  traduzirNo(document.body);
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (m.type === 'characterData') traduzirNo(m.target);
+      else if (m.type === 'attributes') traduzirNo(m.target);
+      else m.addedNodes.forEach(traduzirNo);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS_TRADUZIDOS });
+  const confirmar = window.confirm.bind(window);
+  window.confirm = (texto) => confirmar(traduzir(texto));
+}
+$('#idioma').onchange = async (e) => {
+  await api('/api/config', { config: { idioma: e.target.value } });
+  location.reload();
+};
+
 // ------------------------------------------------ configurações (salvam sozinhas)
 const camposConfig = () => $$('main [name]');
 function preencherForm(c) {
@@ -1002,11 +1162,45 @@ function preencherForm(c) {
     else el.value = v == null ? '' : v;
   }
   $$('[data-cmd]').forEach((el) => { if (el !== document.activeElement) el.value = (c.comandos[el.dataset.cmd] || []).join(', '); });
+  desenharPermissoes(c);
+}
+// Permissões dos comandos: uma linha por comando, com Viewers · Subs · VIPs.
+// Marcar Viewers (todo mundo) marca e trava as outras duas.
+// Ordem por assunto: o que toca, pular, pedidos na fila, volume e abrir/fechar
+const PERMISSOES = [
+  ['tocando', 'O que está tocando', 'tocando'], ['fila', 'Ver a fila', 'fila'],
+  ['voteskip', 'Votar pra pular', 'voteskip'], ['pular', 'Pular a música', 'pular'],
+  ['remover', 'Tirar o próprio pedido', 'remover'], ['remover_outros', 'Tirar o pedido de outra pessoa', 'remover', ' @fulano'],
+  ['repetir', 'Repetir a música', 'repetir'], ['furarfila', 'Furar a fila', 'furarfila'],
+  ['volume', 'Mudar o volume', 'volume'], ['earrape', 'Earrape', 'earrape'],
+  ['abrir_fechar', 'Abrir e fechar os pedidos', 'abrir'],
+];
+function desenharPermissoes(c) {
+  const corpo = $('#tabelaPerm');
+  if (!corpo || corpo.contains(document.activeElement) || !mudou('perm', [c.permissoes, c.comandos])) return;
+  corpo.innerHTML = PERMISSOES.map(([k, nome, cmd, extra]) => {
+    const l = (c.permissoes && c.permissoes[k]) || [];
+    const todos = l.includes('viewers');
+    const caixa = (g) => `<td><input type="checkbox" data-perm="${k}" data-grupo="${g}" aria-label="${esc(nome)}: ${g}"${todos || l.includes(g) ? ' checked' : ''}${todos && g !== 'viewers' ? ' disabled' : ''}></td>`;
+    const primeiro = (n) => (c.comandos[n] || [])[0] || '';
+    const nomeCmd = k === 'abrir_fechar' ? primeiro('abrir') + ' · ' + primeiro('fechar') : primeiro(cmd) + (extra || '');
+    // o comando vem primeiro (é o que o streamer reconhece), depois uma barrinha e o que ele faz
+    return `<tr><td><span class="perm-cmd"><code>${esc(nomeCmd)}</code><i class="perm-sep"></i><span class="perm-desc">${esc(nome)}</span></span></td>${caixa('viewers')}${caixa('subs')}${caixa('vips')}</tr>`;
+  }).join('');
+}
+function lerPermissoes() {
+  const p = {};
+  for (const [k] of PERMISSOES) {
+    const marcadas = [...$$(`[data-perm="${k}"]`)].filter((el) => el.checked).map((el) => el.dataset.grupo);
+    p[k] = marcadas.includes('viewers') ? ['viewers'] : marcadas;
+  }
+  return p;
 }
 function lerForm() {
   const c = { comandos: {} };
   for (const el of camposConfig()) c[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
   $$('[data-cmd]').forEach((el) => c.comandos[el.dataset.cmd] = el.value);
+  if ($('#tabelaPerm') && $('#tabelaPerm').children.length) c.permissoes = lerPermissoes();
   return c;
 }
 let salvando = Promise.resolve();
@@ -1030,7 +1224,10 @@ function salvar(el) {
 }
 document.addEventListener('change', (e) => {
   const el = e.target;
-  if (el.closest('main') && (el.name || el.dataset.cmd)) salvar(el);
+  if (el.dataset.perm && el.dataset.grupo === 'viewers') {
+    $$(`[data-perm="${el.dataset.perm}"]`).forEach((x) => { if (x !== el) { x.checked = el.checked || x.checked; x.disabled = el.checked; } });
+  }
+  if (el.closest('main') && (el.name || el.dataset.cmd || el.dataset.perm)) salvar(el);
 });
 
 $('#conectarSpotify').onclick = async () => {
@@ -1079,7 +1276,12 @@ $('#criarPlaylist').onclick = async () => {
 $('#overlayDireita').onchange = () => desenharOverlayLinks();
 $('#btAtualizacao').onclick = () => { irPara('config'); $('#secAtualizacoes').open = true; $('#secAtualizacoes').scrollIntoView({ block: 'nearest' }); };
 $('#criarAtalhos').onclick = () => { toast('Criando os atalhos...'); acao('criar-atalhos'); };
-$('#listaDeck').onclick = (e) => { const b = e.target.closest('[data-deck]'); if (b) acao('deck', { acao: b.dataset.deck }); };
+$('#listaDeck').onclick = (e) => {
+  const b = e.target.closest('[data-deck]');
+  if (!b) return;
+  b.disabled = true; toast('Testando o atalho...');
+  acao('testar-atalho', { acao: b.dataset.deck }).finally(() => { b.disabled = false; });
+};
 async function verificarConexao(servico) {
   const cartao = $(servico === 'twitch' ? '#stTwitch' : '#stSpotify');
   if (cartao.disabled) return;
@@ -1129,7 +1331,10 @@ $('#btBanir').onclick = () => {
 };
 let mexendoVolume = 0;
 let timerVolume = null;
+// a parte cheia da barra de volume acompanha o valor
+const pintarVolume = () => { const v = $('#volume'); v.style.setProperty('--v', (Number(v.value) || 0) + '%'); };
 $('#volume').oninput = (e) => {
+  pintarVolume();
   mexendoVolume = Date.now();
   clearTimeout(timerVolume);
   timerVolume = setTimeout(() => acao('volume', { valor: Number(e.target.value) }), 300);
@@ -1396,7 +1601,7 @@ function desenhar() {
   ['#btPlay', '#btPular', '#btVoltar'].forEach((s) => $(s).disabled = !conectado);
   $('#btBanir').disabled = !conectado || !t;
   $('#volumeBox').style.display = conectado && e.spotify.suportaVolume ? '' : 'none';
-  if (Date.now() - mexendoVolume > 3000 && e.spotify.volume != null) $('#volume').value = e.spotify.volume;
+  if (Date.now() - mexendoVolume > 3000 && e.spotify.volume != null) { $('#volume').value = e.spotify.volume; pintarVolume(); }
   $('#votos').textContent = e.votos.precisa && e.votos.atual ? `${e.votos.atual}/${e.votos.precisa} votos para pular` : '';
   $('#aparelho').textContent = conectado && t && !e.spotify.aparelho ? '⚠️ Abra o Spotify e dê play para ativar o player.' : '';
   $('#earrapeInfo').textContent = e.earrapeAtivo ? '🔊 Earrape rolando!' : '';
@@ -1458,7 +1663,7 @@ function desenhar() {
   desenharAtualizacoes(e);
   if (e.deck && mudou('deck', e.deck.comandos)) {
     $('#listaDeck').innerHTML = e.deck.comandos.map((d) => `<li>${ic(d.icone)}<span>${esc(d.nome)}</span>
-      <button class="botao pequeno" type="button" data-deck="${esc(d.id)}" title="Testar este comando agora">Testar</button></li>`).join('');
+      <button class="botao pequeno" type="button" data-deck="${esc(d.id)}" title="Abre o atalho deste comando, igual ao Stream Deck faz">Testar</button></li>`).join('');
     $('#criarAtalhos').disabled = !e.deck.windows;
   }
 
@@ -1471,22 +1676,29 @@ function desenhar() {
   const cm = c.comandos;
   const j = (l) => l.map((x) => `<code>${esc(x)}</code>`).join(' ');
   $('#pasta').textContent = e.pasta;
-  const quem = { desligado: 'Ninguém', mods: 'Mods', vips: 'VIPs e mods', subs: 'Subs, VIPs e mods', todos: 'Todos' };
-  if (mudou('cmds', [cm, c.permissao_volume, c.permissao_extras])) {
+  const quem = (k) => {
+    const l = (c.permissoes && c.permissoes[k]) || [];
+    if (l.includes('viewers')) return 'Todos';
+    const p = [l.includes('subs') && 'Subs', l.includes('vips') && 'VIPs', 'mods'].filter(Boolean);
+    return p.length === 1 ? 'Mods' : p.slice(0, -1).join(', ') + ' e ' + p[p.length - 1];
+  };
+  if (mudou('cmds', [cm, c.permissoes])) {
+    // mesma ordem por assunto da tabela de permissões; o 4º item marca o começo de um assunto novo
     $('#tabelaCmds').innerHTML = [
-      [j(cm.pedir) + ' <i>música - artista</i>', 'Todos', 'Pede uma música (também aceita link do Spotify)'],
-      [j(cm.tocando), 'Todos', 'Mostra o que está tocando, quem pediu e o link'],
-      [j(cm.fila), 'Todos', 'Mostra as próximas 3 e a posição do seu pedido'],
-      [j(cm.remover), 'Todos', 'Tira o seu último pedido (pediu errado)'],
-      [j(cm.voteskip), 'Todos', 'Vota para pular a música atual'],
-      [j(cm.volume), 'Todos', 'Mostra o volume'],
-      [j(cm.volume) + ' <i>50</i> · ' + j(cm.volmais) + ' · ' + j(cm.volmenos), quem[c.permissao_volume], 'Muda o volume'],
-      [j(cm.furarfila) + ' <i>música</i>', quem[c.permissao_extras], 'Pede uma música na frente da fila'],
-      [j(cm.earrape), quem[c.permissao_extras], 'Volume no máximo por alguns segundos'],
-      [j(cm.remover) + ' <i>@fulano</i>', 'Mods', 'Tira o último pedido do fulano'],
-      [j(cm.pular), 'Mods', 'Pula a música atual'],
-      [j(cm.abrir) + ' / ' + j(cm.fechar), 'Mods', 'Abre / fecha os pedidos'],
-    ].map((l) => `<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td></tr>`).join('');
+      [j(cm.pedir) + ' <i>música - artista</i>', 'Regras de pedidos', 'Pede uma música (também aceita link do Spotify)', true],
+      [j(cm.tocando), quem('tocando'), 'Mostra o que está tocando, quem pediu e o link', true],
+      [j(cm.fila), quem('fila'), 'Mostra as próximas 3 e a posição do seu pedido'],
+      [j(cm.voteskip), quem('voteskip'), 'Vota para pular a música atual', true],
+      [j(cm.pular), quem('pular'), 'Pula a música atual'],
+      [j(cm.remover), quem('remover'), 'Tira o seu último pedido (pediu errado)', true],
+      [j(cm.remover) + ' <i>@fulano</i>', quem('remover_outros'), 'Tira o último pedido do fulano'],
+      [j(cm.repetir), quem('repetir'), 'Toca a música atual de novo, logo depois dela', true],
+      [j(cm.furarfila) + ' <i>música</i>', quem('furarfila'), 'Pede uma música na frente da fila'],
+      [j(cm.volume), 'Todos', 'Mostra o volume', true],
+      [j(cm.volume) + ' <i>50</i> · ' + j(cm.volmais) + ' · ' + j(cm.volmenos), quem('volume'), 'Muda o volume'],
+      [j(cm.earrape), quem('earrape'), 'Volume no máximo por alguns segundos'],
+      [j(cm.abrir) + ' · ' + j(cm.fechar), quem('abrir_fechar'), 'Abre / fecha os pedidos', true],
+    ].map((l, i) => `<tr${l[3] && i ? ' class="grupo"' : ''}><td class="c">${l[0]}</td><td class="d"><span class="cmd-desc"><i class="perm-sep"></i><span>${l[2]}</span></span></td><td class="q">${l[1]}</td></tr>`).join('');
   }
 }
 
@@ -1505,6 +1717,8 @@ async function atualizar() {
     if (!d || !d.config) return;
     est = d;
     if (primeiraVez) {
+      $('#idioma').value = est.config.idioma || 'auto';
+      await ligarIdioma(est.idioma || 'pt');
       preencherForm(est.config);
       const incompleto = !est.spotify.conectado || !est.config.canal_twitch;
       $('#sync').open = incompleto;

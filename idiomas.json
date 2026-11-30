@@ -1,0 +1,2439 @@
+{
+ "nomes": {
+  "pt": "Português",
+  "en": "English",
+  "es": "Español"
+ },
+ "frases": [
+  [
+   "Reprodução",
+   "Player",
+   "Reproducción"
+  ],
+  [
+   "Moderação",
+   "Moderation",
+   "Moderación"
+  ],
+  [
+   "Configuração",
+   "Settings",
+   "Configuración"
+  ],
+  [
+   "Ajuda",
+   "Help",
+   "Ayuda"
+  ],
+  [
+   "Desconectado",
+   "Disconnected",
+   "Desconectado"
+  ],
+  [
+   "Sem canal",
+   "No channel",
+   "Sin canal"
+  ],
+  [
+   "Pedidos Abertos",
+   "Requests Open",
+   "Pedidos abiertos"
+  ],
+  [
+   "Pedidos Fechados",
+   "Requests Closed",
+   "Pedidos cerrados"
+  ],
+  [
+   "Desligar",
+   "Shut down",
+   "Apagar"
+  ],
+  [
+   "Nada tocando",
+   "Nothing playing",
+   "No suena nada"
+  ],
+  [
+   "Esperando aprovação",
+   "Waiting for approval",
+   "Esperando aprobación"
+  ],
+  [
+   "Fila de pedidos",
+   "Request queue",
+   "Cola de pedidos"
+  ],
+  [
+   "Enviar Pedido",
+   "Send request",
+   "Enviar pedido"
+  ],
+  [
+   "Registro / Histórico — clique para expandir",
+   "Log / History — click to expand",
+   "Registro / Historial — haz clic para abrir"
+  ],
+  [
+   "Registro / Histórico —",
+   "Log / History —",
+   "Registro / Historial —"
+  ],
+  [
+   "clique para fechar",
+   "click to close",
+   "haz clic para cerrar"
+  ],
+  [
+   "clique para expandir",
+   "click to expand",
+   "haz clic para abrir"
+  ],
+  [
+   "Regras de pedidos",
+   "Request rules",
+   "Reglas de pedidos"
+  ],
+  [
+   "Permitir apenas Subs, VIPs e Mods",
+   "Only Subs, VIPs and Mods",
+   "Solo Subs, VIPs y Mods"
+  ],
+  [
+   "Aprovar pedidos antes de tocar",
+   "Approve requests before they play",
+   "Aprobar pedidos antes de que suenen"
+  ],
+  [
+   "Bloquear conteúdo explícito",
+   "Block explicit content",
+   "Bloquear contenido explícito"
+  ],
+  [
+   "Limites",
+   "Limits",
+   "Límites"
+  ],
+  [
+   "Intervalo entre pedidos",
+   "Time between requests",
+   "Tiempo entre pedidos"
+  ],
+  [
+   "Moderadores estão isentos desse tempo.",
+   "Moderators skip this wait.",
+   "Los moderadores no esperan este tiempo."
+  ],
+  [
+   "Pedidos por pessoa",
+   "Requests per person",
+   "Pedidos por persona"
+  ],
+  [
+   "Pedidos por sub/VIP",
+   "Requests per sub/VIP",
+   "Pedidos por sub/VIP"
+  ],
+  [
+   "Tamanho máximo da fila",
+   "Maximum queue size",
+   "Tamaño máximo de la cola"
+  ],
+  [
+   "Duração máxima da música",
+   "Maximum song length",
+   "Duración máxima de la canción"
+  ],
+  [
+   "0 = sem limite",
+   "0 = no limit",
+   "0 = sin límite"
+  ],
+  [
+   "Votos para pular",
+   "Votes to skip",
+   "Votos para saltar"
+  ],
+  [
+   "!voteskip · 0 = desligado",
+   "!voteskip · 0 = off",
+   "!voteskip · 0 = apagado"
+  ],
+  [
+   "Volume e Comandos Especiais",
+   "Volume and Special Commands",
+   "Volumen y comandos especiales"
+  ],
+  [
+   "Volume máximo pelo chat",
+   "Maximum volume from chat",
+   "Volumen máximo desde el chat"
+  ],
+  [
+   "O earrape ignora esse limite.",
+   "Earrape ignores this limit.",
+   "El earrape ignora este límite."
+  ],
+  [
+   "Duração do earrape",
+   "Earrape length",
+   "Duración del earrape"
+  ],
+  [
+   "Tempo de recarga do earrape",
+   "Earrape cooldown",
+   "Recarga del earrape"
+  ],
+  [
+   "Tempo de recarga para furar fila",
+   "Queue-jump cooldown",
+   "Recarga para saltar la cola"
+  ],
+  [
+   "Permissões dos comandos",
+   "Command permissions",
+   "Permisos de los comandos"
+  ],
+  [
+   "Mods, Moderador Líder e o dono do canal sempre podem tudo. Marque quem mais pode usar cada comando.",
+   "Mods, Lead Moderators and the channel owner can always use everything. Tick who else can use each command.",
+   "Los mods, el moderador líder y el dueño del canal siempre pueden usar todo. Marca quién más puede usar cada comando."
+  ],
+  [
+   "Comando",
+   "Command",
+   "Comando"
+  ],
+  [
+   "Bandeira vermelha",
+   "Red flag",
+   "Bandera roja"
+  ],
+  [
+   "A música",
+   "The song",
+   "La canción"
+  ],
+  [
+   "entra na fila",
+   "is added to the queue",
+   "entra en la cola"
+  ],
+  [
+   ", mas aparece marcada pra você decidir. Passe o mouse na bandeira pra ver o motivo.",
+   ", but it's flagged so you can decide. Hover over the flag to see why.",
+   ", pero aparece marcada para que decidas. Pasa el mouse por la bandera para ver el motivo."
+  ],
+  [
+   "Termos que acendem a bandeira",
+   "Terms that raise the flag",
+   "Términos que activan la bandera"
+  ],
+  [
+   "Bloqueios",
+   "Blocks",
+   "Bloqueos"
+  ],
+  [
+   "Músicas / artistas com estes termos",
+   "Songs / artists with these terms",
+   "Canciones / artistas con estos términos"
+  ],
+  [
+   "Viewers bloqueados",
+   "Blocked viewers",
+   "Viewers bloqueados"
+  ],
+  [
+   "O app ignora tudo que eles mandarem no chat: pedidos, comandos e resgates de pontos.",
+   "The app ignores everything they send in chat: requests, commands and point redemptions.",
+   "La app ignora todo lo que manden en el chat: pedidos, comandos y canjes de puntos."
+  ],
+  [
+   "Músicas banidas",
+   "Banned songs",
+   "Canciones prohibidas"
+  ],
+  [
+   "Nenhuma música banida.",
+   "No banned songs.",
+   "Ninguna canción prohibida."
+  ],
+  [
+   "Status da Sincronização",
+   "Setup status",
+   "Estado de la configuración"
+  ],
+  [
+   "comece por aqui",
+   "start here",
+   "empieza aquí"
+  ],
+  [
+   "Conectar o Spotify",
+   "Connect Spotify",
+   "Conectar Spotify"
+  ],
+  [
+   "Não conectado",
+   "Not connected",
+   "No conectado"
+  ],
+  [
+   "Passo a passo (só uma vez)",
+   "Step by step (only once)",
+   "Paso a paso (solo una vez)"
+  ],
+  [
+   "Abra",
+   "Open",
+   "Abre"
+  ],
+  [
+   "e entre com a conta do Spotify. O site é só em inglês.",
+   "and sign in with your Spotify account.",
+   "e inicia sesión con tu cuenta de Spotify. El sitio está en inglés."
+  ],
+  [
+   "Clique em",
+   "Click",
+   "Haz clic en"
+  ],
+  [
+   "(criar app). Em",
+   "(create app). In",
+   "(crear app). En"
+  ],
+  [
+   ", coloque qualquer coisa.",
+   ", type anything.",
+   ", escribe cualquier cosa."
+  ],
+  [
+   "Em",
+   "In",
+   "En"
+  ],
+  [
+   ", cole",
+   ", paste",
+   ", pega"
+  ],
+  [
+   "e clique em",
+   "and click",
+   "y haz clic en"
+  ],
+  [
+   ", marque",
+   ", tick",
+   ", marca"
+  ],
+  [
+   ". Marque que aceita os termos e clique em",
+   ". Accept the terms and click",
+   ". Acepta los términos y haz clic en"
+  ],
+  [
+   "Copie o",
+   "Copy the",
+   "Copia el"
+  ],
+  [
+   "que aparece na próxima tela e cole abaixo.",
+   "shown on the next screen and paste it below.",
+   "que aparece en la siguiente pantalla y pégalo abajo."
+  ],
+  [
+   "Client ID do Spotify",
+   "Spotify Client ID",
+   "Client ID de Spotify"
+  ],
+  [
+   "Não é senha: sozinho ele não dá acesso a nada.",
+   "It's not a password: on its own it gives access to nothing.",
+   "No es una contraseña: por sí solo no da acceso a nada."
+  ],
+  [
+   "Conectar Spotify",
+   "Connect Spotify",
+   "Conectar Spotify"
+  ],
+  [
+   "Desconectar",
+   "Disconnect",
+   "Desconectar"
+  ],
+  [
+   "Canal da Twitch",
+   "Twitch channel",
+   "Canal de Twitch"
+  ],
+  [
+   "Nome do canal",
+   "Channel name",
+   "Nombre del canal"
+  ],
+  [
+   "O nome do link: twitch.tv/",
+   "The name in the link: twitch.tv/",
+   "El nombre del enlace: twitch.tv/"
+  ],
+  [
+   "Entrar na Twitch",
+   "Sign in to Twitch",
+   "Iniciar sesión en Twitch"
+  ],
+  [
+   "Faz o bot responder no chat e libera os pontos do canal. Sem isso, os pedidos funcionam, mas sem avisos no chat.",
+   "Lets the bot reply in chat and unlocks channel points. Without it, requests still work, but with no replies in chat.",
+   "Hace que el bot responda en el chat y habilita los puntos del canal. Sin esto, los pedidos funcionan, pero sin avisos en el chat."
+  ],
+  [
+   "Registre seu aplicativo",
+   "Register Your Application",
+   "Registra tu aplicación"
+  ],
+  [
+   "Nome",
+   "Name",
+   "Nombre"
+  ],
+  [
+   ": qualquer nome único (ex.: StreamBeats-seucanal).",
+   ": any unique name (e.g. StreamBeats-yourchannel).",
+   ": cualquier nombre único (ej.: StreamBeats-tucanal)."
+  ],
+  [
+   "URLs de redirecionamento OAuth",
+   "OAuth Redirect URLs",
+   "URL de redireccionamiento de OAuth"
+  ],
+  [
+   ": cole",
+   ": paste",
+   ": pega"
+  ],
+  [
+   "Adicionar",
+   "Add",
+   "Agregar"
+  ],
+  [
+   ". Se sobrar uma linha vazia, clique em",
+   ". If an empty line is left, click",
+   ". Si queda una línea vacía, haz clic en"
+  ],
+  [
+   "Remover",
+   "Remove",
+   "Quitar"
+  ],
+  [
+   "nela, senão o botão",
+   "on it, otherwise the",
+   "en ella; si no, el botón"
+  ],
+  [
+   "Criar",
+   "Create",
+   "Crear"
+  ],
+  [
+   "fica apagado.",
+   "button stays greyed out.",
+   "queda desactivado."
+  ],
+  [
+   "Categoria",
+   "Category",
+   "Categoría"
+  ],
+  [
+   ": Chat Bot.",
+   ": Chat Bot.",
+   ": Chat Bot."
+  ],
+  [
+   "Tipo de cliente",
+   "Client Type",
+   "Tipo de cliente"
+  ],
+  [
+   ": Público. Clique em",
+   ": Public. Click",
+   ": Público. Haz clic en"
+  ],
+  [
+   "Na lista, clique em",
+   "In the list, click",
+   "En la lista, haz clic en"
+  ],
+  [
+   "Gerenciar",
+   "Manage",
+   "Administrar"
+  ],
+  [
+   ", copie o",
+   ", copy the",
+   ", copia el"
+  ],
+  [
+   "ID do cliente",
+   "Client ID",
+   "ID de cliente"
+  ],
+  [
+   "e cole abaixo.",
+   "and paste it below.",
+   "y pégalo abajo."
+  ],
+  [
+   "ID do cliente da Twitch",
+   "Twitch Client ID",
+   "ID de cliente de Twitch"
+  ],
+  [
+   "Responder no chat da Twitch",
+   "Reply in Twitch chat",
+   "Responder en el chat de Twitch"
+  ],
+  [
+   "Sair",
+   "Sign out",
+   "Cerrar sesión"
+  ],
+  [
+   "Entre com",
+   "Sign in with",
+   "Inicia sesión con"
+  ],
+  [
+   "a conta do canal",
+   "the channel account",
+   "la cuenta del canal"
+  ],
+  [
+   "pra liberar os pontos do canal. Também dá pra usar uma conta de bot (aí só responde no chat).",
+   "to unlock channel points. You can also use a bot account (then it only replies in chat).",
+   "para habilitar los puntos del canal. También puedes usar una cuenta de bot (así solo responde en el chat)."
+  ],
+  [
+   "Pontos do canal",
+   "Channel points",
+   "Puntos del canal"
+  ],
+  [
+   "Permite usar pontos do canal nos pedidos (os pedidos pelo chat funcionam normalmente sem isso)",
+   "Lets viewers use channel points for requests (chat requests work fine without it)",
+   "Permite usar puntos del canal en los pedidos (los pedidos por chat funcionan igual sin esto)"
+  ],
+  [
+   "Usar recompensas criadas à mão na Twitch",
+   "Use rewards created by hand on Twitch",
+   "Usar recompensas creadas a mano en Twitch"
+  ],
+  [
+   "Na Twitch:",
+   "On Twitch:",
+   "En Twitch:"
+  ],
+  [
+   "Painel do criador → Recompensas dos espectadores → Pontos do canal → Gerenciar recompensas",
+   "Creator Dashboard → Viewer Rewards → Channel Points → Manage Rewards",
+   "Panel del creador → Recompensas para espectadores → Puntos del canal → Administrar recompensas"
+  ],
+  [
+   "e crie a recompensa.",
+   "and create the reward.",
+   "y crea la recompensa."
+  ],
+  [
+   "Ligue",
+   "Turn on",
+   "Activa"
+  ],
+  [
+   "\"Exigir que o espectador insira texto\"",
+   "\"Require Viewer to Enter Text\"",
+   "\"Requerir que el espectador escriba texto\""
+  ],
+  [
+   "(é ali que vai o nome da música; no Earrape também precisa ligar).",
+   "(that's where the song name goes; Earrape needs it on too).",
+   "(ahí va el nombre de la canción; en Earrape también hay que activarlo)."
+  ],
+  [
+   "Detectar",
+   "Detect",
+   "Detectar"
+  ],
+  [
+   "aqui embaixo e resgate a recompensa uma vez no seu chat.",
+   "below and redeem the reward once in your chat.",
+   "abajo y canjea la recompensa una vez en tu chat."
+  ],
+  [
+   "Nesse modo o app não consegue desligar a recompensa nem devolver os pontos sozinho.",
+   "In this mode the app can't turn the reward off or refund points by itself.",
+   "En este modo la app no puede apagar la recompensa ni devolver los puntos sola."
+  ],
+  [
+   "Overlay no OBS",
+   "OBS overlay",
+   "Overlay en OBS"
+  ],
+  [
+   "Como adicionar ao OBS Studio:",
+   "How to add it to OBS Studio:",
+   "Cómo agregarlo a OBS Studio:"
+  ],
+  [
+   "No OBS, adicione uma nova fonte do tipo",
+   "In OBS, add a new source of type",
+   "En OBS, agrega una nueva fuente de tipo"
+  ],
+  [
+   "Navegador",
+   "Browser",
+   "Navegador"
+  ],
+  [
+   "Cole o link copiado abaixo.",
+   "Paste the link copied below.",
+   "Pega el enlace copiado abajo."
+  ],
+  [
+   "Defina a largura e a altura indicadas para o layout desejado.",
+   "Set the width and height shown for the layout you want.",
+   "Define el ancho y el alto indicados para el diseño que quieras."
+  ],
+  [
+   "Só a música tocando",
+   "Only the current song",
+   "Solo la canción actual"
+  ],
+  [
+   "Largura",
+   "Width",
+   "Ancho"
+  ],
+  [
+   "· Altura",
+   "· Height",
+   "· Alto"
+  ],
+  [
+   "Copiar",
+   "Copy",
+   "Copiar"
+  ],
+  [
+   "Música tocando + próximas 3 da fila",
+   "Current song + next 3 in the queue",
+   "Canción actual + las próximas 3 de la cola"
+  ],
+  [
+   "Alinhamento à direita",
+   "Align to the right",
+   "Alinear a la derecha"
+  ],
+  [
+   "Aplica-se a ambos os layouts. Lembre-se de copiar o link novamente após alterar esta opção.",
+   "Applies to both layouts. Remember to copy the link again after changing this option.",
+   "Se aplica a ambos diseños. Recuerda copiar el enlace de nuevo después de cambiar esta opción."
+  ],
+  [
+   "Esconder o overlay quando a música estiver pausada",
+   "Hide the overlay when the song is paused",
+   "Ocultar el overlay cuando la canción esté en pausa"
+  ],
+  [
+   "Controle o StreamBeats pelos botões do seu Stream Deck (Fifine D6/AmpliGame, Elgato e outros) ou por atalhos do Windows.",
+   "Control StreamBeats with your Stream Deck buttons (Fifine D6/AmpliGame, Elgato and others) or Windows shortcuts.",
+   "Controla StreamBeats con los botones de tu Stream Deck (Fifine D6/AmpliGame, Elgato y otros) o con accesos directos de Windows."
+  ],
+  [
+   "Criar atalhos",
+   "Create shortcuts",
+   "Crear accesos directos"
+  ],
+  [
+   ". Abre uma pasta com um atalho pra cada comando.",
+   ". A folder opens with one shortcut for each command.",
+   ". Se abre una carpeta con un acceso directo para cada comando."
+  ],
+  [
+   "No programa do Stream Deck,",
+   "In the Stream Deck software,",
+   "En el programa del Stream Deck,"
+  ],
+  [
+   "arraste cada atalho pra um botão",
+   "drag each shortcut onto a button",
+   "arrastra cada acceso directo a un botón"
+  ],
+  [
+   "(ou use a ação de abrir programa/arquivo e escolha o atalho).",
+   "(or use the open program/file action and pick the shortcut).",
+   "(o usa la acción de abrir programa/archivo y elige el acceso directo)."
+  ],
+  [
+   "Pronto: apertar o botão manda o comando pro StreamBeats, sem abrir janela.",
+   "Done: pressing the button sends the command to StreamBeats, with no window.",
+   "Listo: al presionar el botón se envía el comando a StreamBeats, sin abrir ventanas."
+  ],
+  [
+   "Não funcionou no Stream Deck? Clique em",
+   "Didn't work on the Stream Deck? Click",
+   "¿No funcionó en el Stream Deck? Haz clic en"
+  ],
+  [
+   "Testar",
+   "Test",
+   "Probar"
+  ],
+  [
+   ": se funcionar aqui, o problema está no programa do Stream Deck (use a ação de abrir arquivo e escolha o atalho). O \"Pular música\" daqui respeita a fila de pedidos; as teclas de mídia comuns pulam pra próxima da playlist do Spotify.",
+   ": if it works here, the problem is in the Stream Deck software (use the open file action and pick the shortcut). \"Skip song\" here follows the request queue; regular media keys skip to the next song in the Spotify playlist.",
+   ": si funciona aquí, el problema está en el programa del Stream Deck (usa la acción de abrir archivo y elige el acceso directo). \"Saltar canción\" de aquí respeta la cola de pedidos; las teclas multimedia normales saltan a la siguiente de la playlist de Spotify."
+  ],
+  [
+   "Abre o atalho deste comando, igual ao Stream Deck faz",
+   "Opens this command's shortcut, just like the Stream Deck does",
+   "Abre el acceso directo de este comando, igual que el Stream Deck"
+  ],
+  [
+   "Histórico da live",
+   "Stream history",
+   "Historial del directo"
+  ],
+  [
+   "Criar playlist no Spotify",
+   "Create Spotify playlist",
+   "Crear playlist en Spotify"
+  ],
+  [
+   "Lives guardadas",
+   "Saved streams",
+   "Directos guardados"
+  ],
+  [
+   "Live atual ({1})",
+   "Current stream ({1})",
+   "Directo actual ({1})"
+  ],
+  [
+   "Live atual",
+   "Current stream",
+   "Directo actual"
+  ],
+  [
+   "Live {1}",
+   "Stream {1}",
+   "Directo {1}"
+  ],
+  [
+   "— 1 música",
+   "— 1 song",
+   "— 1 canción"
+  ],
+  [
+   "— {1} músicas",
+   "— {1} songs",
+   "— {1} canciones"
+  ],
+  [
+   "Nomes dos comandos",
+   "Command names",
+   "Nombres de los comandos"
+  ],
+  [
+   "Separe por vírgula. Ex.:",
+   "Separate with commas. E.g.:",
+   "Separa con comas. Ej.:"
+  ],
+  [
+   "Pedir música",
+   "Request a song",
+   "Pedir canción"
+  ],
+  [
+   "O que está tocando",
+   "What's playing",
+   "Qué está sonando"
+  ],
+  [
+   "Ver a fila",
+   "See the queue",
+   "Ver la cola"
+  ],
+  [
+   "Tirar meu pedido",
+   "Remove my request",
+   "Quitar mi pedido"
+  ],
+  [
+   "Votar para pular",
+   "Vote to skip",
+   "Votar para saltar"
+  ],
+  [
+   "Subir volume",
+   "Volume up",
+   "Subir volumen"
+  ],
+  [
+   "Baixar volume",
+   "Volume down",
+   "Bajar volumen"
+  ],
+  [
+   "Furar fila",
+   "Jump the queue",
+   "Saltar la cola"
+  ],
+  [
+   "Repetir a música",
+   "Repeat the song",
+   "Repetir la canción"
+  ],
+  [
+   "Pular",
+   "Skip",
+   "Saltar"
+  ],
+  [
+   "Abrir pedidos",
+   "Open requests",
+   "Abrir pedidos"
+  ],
+  [
+   "Fechar pedidos",
+   "Close requests",
+   "Cerrar pedidos"
+  ],
+  [
+   "Tirar o próprio pedido",
+   "Remove own request",
+   "Quitar el propio pedido"
+  ],
+  [
+   "Votar pra pular",
+   "Vote to skip",
+   "Votar para saltar"
+  ],
+  [
+   "Mudar o volume",
+   "Change the volume",
+   "Cambiar el volumen"
+  ],
+  [
+   "Furar a fila",
+   "Jump the queue",
+   "Saltar la cola"
+  ],
+  [
+   "Pular a música",
+   "Skip the song",
+   "Saltar la canción"
+  ],
+  [
+   "Tirar o pedido de outra pessoa",
+   "Remove someone else's request",
+   "Quitar el pedido de otra persona"
+  ],
+  [
+   "Abrir e fechar os pedidos",
+   "Open and close requests",
+   "Abrir y cerrar los pedidos"
+  ],
+  [
+   "Atualizações",
+   "Updates",
+   "Actualizaciones"
+  ],
+  [
+   "Comandos do chat",
+   "Chat commands",
+   "Comandos del chat"
+  ],
+  [
+   "Botões",
+   "Buttons",
+   "Botones"
+  ],
+  [
+   "1º clique volta pro começo da música, 2º clique vai pra anterior.",
+   "1st click goes back to the start of the song, 2nd click goes to the previous one.",
+   "1.er clic vuelve al inicio de la canción, 2.º clic va a la anterior."
+  ],
+  [
+   "pula a música que está tocando.",
+   "skips the song that's playing.",
+   "salta la canción que está sonando."
+  ],
+  [
+   "Tirar da fila:",
+   "Remove from queue:",
+   "Quitar de la cola:"
+  ],
+  [
+   "tira aquele pedido da fila, sem banir.",
+   "removes that request from the queue, without banning it.",
+   "quita ese pedido de la cola, sin prohibirlo."
+  ],
+  [
+   "tira e ninguém consegue pedir essa música de novo.",
+   "removes it and nobody can request that song again.",
+   "lo quita y nadie puede volver a pedir esa canción."
+  ],
+  [
+   "manda o pedido pro começo da fila.",
+   "moves the request to the front of the queue.",
+   "manda el pedido al principio de la cola."
+  ],
+  [
+   "Tocar agora:",
+   "Play now:",
+   "Reproducir ahora:"
+  ],
+  [
+   "bom pra quem mandou donate ou sub.",
+   "great for someone who donated or subbed.",
+   "ideal para quien donó o se suscribió."
+  ],
+  [
+   "mude a ordem da fila segurando e arrastando.",
+   "reorder the queue by dragging.",
+   "cambia el orden de la cola arrastrando."
+  ],
+  [
+   "as opções salvam sozinhas quando você muda. Aparece \"Salvo ✓\" no canto do cartão.",
+   "options save on their own when you change them. \"Saved ✓\" shows up in the corner of the card.",
+   "las opciones se guardan solas al cambiarlas. Aparece \"Guardado ✓\" en la esquina de la tarjeta."
+  ],
+  [
+   "Bom saber",
+   "Good to know",
+   "Bueno saber"
+  ],
+  [
+   "Os cartões do canto esquerdo mostram a Twitch e o Spotify (verde, amarelo, cinza ou vermelho). Clique num deles pra conferir a conexão; se o login não valer mais, abre a Sincronização.",
+   "The cards on the left show Twitch and Spotify (green, yellow, grey or red). Click one to check the connection; if the login expired, Setup opens.",
+   "Las tarjetas de la izquierda muestran Twitch y Spotify (verde, amarillo, gris o rojo). Haz clic en una para revisar la conexión; si el inicio de sesión venció, se abre la Configuración."
+  ],
+  [
+   "O Spotify precisa ser",
+   "Spotify needs to be",
+   "Spotify tiene que ser"
+  ],
+  [
+   "e estar tocando no PC. Dê play numa playlist antes da live: quando os pedidos acabam, o Spotify volta pra ela sozinho.",
+   "and playing on the PC. Start a playlist before the stream: when requests run out, Spotify goes back to it on its own.",
+   "y estar sonando en la PC. Pon una playlist antes del directo: cuando se acaban los pedidos, Spotify vuelve a ella solo."
+  ],
+  [
+   "Fechar esta janela não desliga o app.",
+   "Closing this window doesn't shut the app down.",
+   "Cerrar esta ventana no apaga la app."
+  ],
+  [
+   "Os pedidos continuam funcionando. Pra ver o painel de novo, abra o app outra vez. Pra desligar de verdade: botão",
+   "Requests keep working. To see the panel again, open the app again. To really shut it down: the",
+   "Los pedidos siguen funcionando. Para ver el panel otra vez, abre la app de nuevo. Para apagarla de verdad: botón"
+  ],
+  [
+   ", no topo.",
+   "button, at the top.",
+   ", arriba."
+  ],
+  [
+   "A fila fica salva: se o app fechar ou o PC reiniciar, os pedidos continuam lá.",
+   "The queue is saved: if the app closes or the PC restarts, the requests are still there.",
+   "La cola queda guardada: si la app se cierra o la PC se reinicia, los pedidos siguen ahí."
+  ],
+  [
+   "Deu algum problema? O arquivo",
+   "Something went wrong? The file",
+   "¿Hubo algún problema? El archivo"
+  ],
+  [
+   "nesta pasta guarda tudo que aconteceu:",
+   "in this folder keeps a record of everything:",
+   "en esta carpeta guarda todo lo que pasó:"
+  ],
+  [
+   "Também dá pra mostrar a música no OBS com o arquivo",
+   "You can also show the song in OBS with the file",
+   "También puedes mostrar la canción en OBS con el archivo"
+  ],
+  [
+   ", na mesma pasta.",
+   ", in the same folder.",
+   ", en la misma carpeta."
+  ],
+  [
+   "O arquivo",
+   "The file",
+   "El archivo"
+  ],
+  [
+   "guarda os logins.",
+   "stores the logins.",
+   "guarda los inicios de sesión."
+  ],
+  [
+   "Não mande pra ninguém.",
+   "Don't send it to anyone.",
+   "No se lo mandes a nadie."
+  ],
+  [
+   "Ícones baseados no",
+   "Icons based on",
+   "Íconos basados en"
+  ],
+  [
+   "(licença ISC).",
+   "(ISC license).",
+   "(licencia ISC)."
+  ],
+  [
+   "Novidades",
+   "What's new",
+   "Novedades"
+  ],
+  [
+   "Entendi",
+   "Got it",
+   "Entendido"
+  ],
+  [
+   "O StreamBeats não está rodando",
+   "StreamBeats isn't running",
+   "StreamBeats no se está ejecutando"
+  ],
+  [
+   "Abra o app de novo (o",
+   "Open the app again (the",
+   "Abre la app de nuevo (el"
+  ],
+  [
+   "ou o",
+   "or",
+   "o el"
+  ],
+  [
+   "Esta janela reconecta sozinha assim que ele abrir.",
+   "This window reconnects by itself as soon as it opens.",
+   "Esta ventana se reconecta sola en cuanto se abra."
+  ],
+  [
+   "Clique para reconectar",
+   "Click to reconnect",
+   "Haz clic para reconectar"
+  ],
+  [
+   "Abrir ou fechar os pedidos do chat",
+   "Open or close chat requests",
+   "Abrir o cerrar los pedidos del chat"
+  ],
+  [
+   "Desliga o app de verdade (fechar esta janela não desliga)",
+   "Really shuts the app down (closing this window doesn't)",
+   "Apaga la app de verdad (cerrar esta ventana no la apaga)"
+  ],
+  [
+   "Marcada como explícita no Spotify",
+   "Marked as explicit on Spotify",
+   "Marcada como explícita en Spotify"
+  ],
+  [
+   "Voltar (1º clique: começo da música · 2º clique: música anterior)",
+   "Back (1st click: start of the song · 2nd click: previous song)",
+   "Atrás (1.er clic: inicio de la canción · 2.º clic: canción anterior)"
+  ],
+  [
+   "Tocar / pausar",
+   "Play / pause",
+   "Reproducir / pausar"
+  ],
+  [
+   "Pular música",
+   "Skip song",
+   "Saltar canción"
+  ],
+  [
+   "Volume do Spotify",
+   "Spotify volume",
+   "Volumen de Spotify"
+  ],
+  [
+   "Banir esta música: pula e ninguém consegue pedir de novo",
+   "Ban this song: skips it and nobody can request it again",
+   "Prohibir esta canción: la salta y nadie puede pedirla otra vez"
+  ],
+  [
+   "Viewers comuns receberão um aviso no chat de que os pedidos estão restritos apenas para Subs, VIPs e Mods.",
+   "Regular viewers get a chat message saying requests are limited to Subs, VIPs and Mods.",
+   "Los viewers comunes recibirán un aviso en el chat de que los pedidos están limitados a Subs, VIPs y Mods."
+  ],
+  [
+   "Os pedidos ficam aguardando sua aprovação na aba Reprodução. Mods e pontos do canal entram direto.",
+   "Requests wait for your approval in the Player tab. Mods and channel points go straight in.",
+   "Los pedidos esperan tu aprobación en la pestaña Reproducción. Los mods y los puntos del canal entran directo."
+  ],
+  [
+   "Músicas marcadas como 'Explícito' (E) no Spotify são recusadas automaticamente.",
+   "Songs marked 'Explicit' (E) on Spotify are refused automatically.",
+   "Las canciones marcadas como 'Explícito' (E) en Spotify se rechazan automáticamente."
+  ],
+  [
+   "Um termo por linha (ex: gemidão, earrape, bass boosted)",
+   "One term per line (e.g. earrape, bass boosted)",
+   "Un término por línea (ej.: earrape, bass boosted)"
+  ],
+  [
+   "Um termo por linha (ex: anitta, justin bieber)",
+   "One term per line (e.g. justin bieber)",
+   "Un término por línea (ej.: justin bieber)"
+  ],
+  [
+   "Um nome da Twitch por linha (ex: fulano123)",
+   "One Twitch name per line (e.g. someone123)",
+   "Un nombre de Twitch por línea (ej.: fulano123)"
+  ],
+  [
+   "Clique para copiar",
+   "Click to copy",
+   "Haz clic para copiar"
+  ],
+  [
+   "32 letras e números",
+   "32 letters and numbers",
+   "32 letras y números"
+  ],
+  [
+   "ex.: meucanal",
+   "e.g. mychannel",
+   "ej.: micanal"
+  ],
+  [
+   "O StreamBeats não está rodando. Abra o app de novo.",
+   "StreamBeats isn't running. Open the app again.",
+   "StreamBeats no se está ejecutando. Abre la app de nuevo."
+  ],
+  [
+   "Reconectando o painel...",
+   "Reconnecting the panel...",
+   "Reconectando el panel..."
+  ],
+  [
+   "Algo deu errado, tente de novo.",
+   "Something went wrong, try again.",
+   "Algo salió mal, inténtalo de nuevo."
+  ],
+  [
+   "Copiado!",
+   "Copied!",
+   "¡Copiado!"
+  ],
+  [
+   "Selecione e copie com Ctrl+C",
+   "Select and copy with Ctrl+C",
+   "Selecciona y copia con Ctrl+C"
+  ],
+  [
+   "Salvo",
+   "Saved",
+   "Guardado"
+  ],
+  [
+   "⚠️ Cole um Client ID do Spotify válido (32 letras e números).",
+   "⚠️ Paste a valid Spotify Client ID (32 letters and numbers).",
+   "⚠️ Pega un Client ID de Spotify válido (32 letras y números)."
+  ],
+  [
+   "⚠️ Cole o ID do cliente da Twitch primeiro.",
+   "⚠️ Paste the Twitch Client ID first.",
+   "⚠️ Pega primero el ID de cliente de Twitch."
+  ],
+  [
+   "Criando a playlist...",
+   "Creating the playlist...",
+   "Creando la playlist..."
+  ],
+  [
+   "📀 Playlist criada no seu Spotify!",
+   "📀 Playlist created on your Spotify!",
+   "📀 ¡Playlist creada en tu Spotify!"
+  ],
+  [
+   "Criando os atalhos...",
+   "Creating the shortcuts...",
+   "Creando los accesos directos..."
+  ],
+  [
+   "Testando o atalho...",
+   "Testing the shortcut...",
+   "Probando el acceso directo..."
+  ],
+  [
+   "Criando as recompensas na Twitch...",
+   "Creating the rewards on Twitch...",
+   "Creando las recompensas en Twitch..."
+  ],
+  [
+   "Remover da Twitch as recompensas criadas pelo app?",
+   "Remove the rewards created by the app from Twitch?",
+   "¿Quitar de Twitch las recompensas creadas por la app?"
+  ],
+  [
+   "Baixar e instalar a versão nova agora? O app fecha e reabre sozinho.",
+   "Download and install the new version now? The app closes and reopens by itself.",
+   "¿Descargar e instalar la nueva versión ahora? La app se cierra y se vuelve a abrir sola."
+  ],
+  [
+   "Banir \"{1}\"? Ela é pulada agora e ninguém vai conseguir pedir essa de novo. (Pra só pular, use o botão de pular.)",
+   "Ban \"{1}\"? It's skipped now and nobody will be able to request it again. (To just skip it, use the skip button.)",
+   "¿Prohibir \"{1}\"? Se salta ahora y nadie podrá volver a pedirla. (Para solo saltarla, usa el botón de saltar.)"
+  ],
+  [
+   "Banir \"{1}\"? Ninguém vai conseguir pedir essa de novo.",
+   "Ban \"{1}\"? Nobody will be able to request it again.",
+   "¿Prohibir \"{1}\"? Nadie podrá volver a pedirla."
+  ],
+  [
+   "Desligar o StreamBeats? Os pedidos do chat vão parar de funcionar.",
+   "Shut down StreamBeats? Chat requests will stop working.",
+   "¿Apagar StreamBeats? Los pedidos del chat dejarán de funcionar."
+  ],
+  [
+   "StreamBeats desligado. Pode fechar esta janela.",
+   "StreamBeats is off. You can close this window.",
+   "StreamBeats apagado. Puedes cerrar esta ventana."
+  ],
+  [
+   "Pedido enviado, veja o Histórico.",
+   "Request sent, check the History.",
+   "Pedido enviado, mira el Historial."
+  ],
+  [
+   "pedida por {1}",
+   "requested by {1}",
+   "pedida por {1}"
+  ],
+  [
+   "pedida por",
+   "requested by",
+   "pedida por"
+  ],
+  [
+   "furou a fila",
+   "jumped the queue",
+   "saltó la cola"
+  ],
+  [
+   "vai ser pulada",
+   "will be skipped",
+   "será saltada"
+  ],
+  [
+   "a seguir no Spotify",
+   "next on Spotify",
+   "a continuación en Spotify"
+  ],
+  [
+   "ainda não criada",
+   "not created yet",
+   "aún no creada"
+  ],
+  [
+   "Só funciona em canal Afiliado ou Parceiro (é a Twitch que libera os pontos).",
+   "Only works on Affiliate or Partner channels (Twitch is the one that enables points).",
+   "Solo funciona en canales Afiliados o Partners (Twitch es quien habilita los puntos)."
+  ],
+  [
+   "Pra o app criar e controlar as recompensas (e devolver os pontos quando um pedido falha), faça o",
+   "For the app to create and control the rewards (and refund points when a request fails), do",
+   "Para que la app cree y controle las recompensas (y devuelva los puntos cuando un pedido falla), haz el"
+  ],
+  [
+   "passo 3 da Sincronização",
+   "Setup step 3",
+   "paso 3 de la configuración"
+  ],
+  [
+   "entrando com a conta do canal",
+   "signing in with the channel account",
+   "iniciando sesión con la cuenta del canal"
+  ],
+  [
+   "Você entrou na Twitch como",
+   "You're signed in to Twitch as",
+   "Iniciaste sesión en Twitch como"
+  ],
+  [
+   ". Pra criar as recompensas, entre com a conta do canal",
+   ". To create the rewards, sign in with the channel account",
+   ". Para crear las recompensas, inicia sesión con la cuenta del canal"
+  ],
+  [
+   "(passo 3 da Sincronização).",
+   "(Setup step 3).",
+   "(paso 3 de la configuración)."
+  ],
+  [
+   "de novo (passo 3 da Sincronização) pra liberar os pontos do canal.",
+   "again (Setup step 3) to unlock channel points.",
+   "de nuevo (paso 3 de la configuración) para habilitar los puntos del canal."
+  ],
+  [
+   "Você está na versão",
+   "You're on version",
+   "Estás en la versión"
+  ],
+  [
+   "A atualização automática ainda não está ligada: falta configurar o repositório do GitHub do projeto.",
+   "Automatic updates aren't on yet: the project's GitHub repository isn't set up.",
+   "La actualización automática aún no está activada: falta configurar el repositorio de GitHub del proyecto."
+  ],
+  [
+   "Versão",
+   "Version",
+   "Versión"
+  ],
+  [
+   "disponível!",
+   "available!",
+   "¡disponible!"
+  ],
+  [
+   "Procurar de novo",
+   "Check again",
+   "Buscar de nuevo"
+  ],
+  [
+   "Suas configurações, logins e a fila continuam iguais depois de atualizar.",
+   "Your settings, logins and queue stay the same after updating.",
+   "Tu configuración, inicios de sesión y la cola siguen igual después de actualizar."
+  ],
+  [
+   "Procurar atualizações",
+   "Check for updates",
+   "Buscar actualizaciones"
+  ],
+  [
+   "Atualização",
+   "Update",
+   "Actualización"
+  ],
+  [
+   "Feito",
+   "Done",
+   "Listo"
+  ],
+  [
+   "Falta colocar o canal da Twitch na Sincronização.",
+   "You still need to add the Twitch channel in Setup.",
+   "Falta poner el canal de Twitch en la configuración."
+  ],
+  [
+   "Não está conectado ao chat da Twitch.",
+   "Not connected to Twitch chat.",
+   "No está conectado al chat de Twitch."
+  ],
+  [
+   "Login vencido",
+   "Login expired",
+   "Sesión vencida"
+  ],
+  [
+   "O login da Twitch venceu: o bot só lê o chat (sem respostas nem pontos). Entre de novo no passo 3 da Sincronização.",
+   "The Twitch login expired: the bot only reads chat (no replies or points). Sign in again in Setup step 3.",
+   "La sesión de Twitch venció: el bot solo lee el chat (sin respuestas ni puntos). Inicia sesión de nuevo en el paso 3 de la configuración."
+  ],
+  [
+   "Ao vivo",
+   "Live",
+   "En directo"
+  ],
+  [
+   "A live está no ar.",
+   "The stream is live.",
+   "El directo está al aire."
+  ],
+  [
+   "Offline",
+   "Offline",
+   "Offline"
+  ],
+  [
+   "Lendo o chat. A live não está no ar.",
+   "Reading chat. The stream isn't live.",
+   "Leyendo el chat. El directo no está al aire."
+  ],
+  [
+   "Conectado",
+   "Connected",
+   "Conectado"
+  ],
+  [
+   "Lendo o chat. Pra saber se a live está no ar, entre na Twitch (passo 3 da Sincronização).",
+   "Reading chat. To know if the stream is live, sign in to Twitch (Setup step 3).",
+   "Leyendo el chat. Para saber si el directo está al aire, inicia sesión en Twitch (paso 3 de la configuración)."
+  ],
+  [
+   "O Spotify não está conectado.",
+   "Spotify isn't connected.",
+   "Spotify no está conectado."
+  ],
+  [
+   "Sem Premium",
+   "No Premium",
+   "Sin Premium"
+  ],
+  [
+   "Essa conta não é Premium: o Spotify só deixa adicionar na fila com Premium.",
+   "This account isn't Premium: Spotify only allows adding to the queue with Premium.",
+   "Esta cuenta no es Premium: Spotify solo permite agregar a la cola con Premium."
+  ],
+  [
+   "Spotify fechado",
+   "Spotify closed",
+   "Spotify cerrado"
+  ],
+  [
+   "Abra o Spotify no PC e dê play em qualquer música.",
+   "Open Spotify on the PC and play any song.",
+   "Abre Spotify en la PC y reproduce cualquier canción."
+  ],
+  [
+   "Tocando",
+   "Playing",
+   "Sonando"
+  ],
+  [
+   "Pausado",
+   "Paused",
+   "En pausa"
+  ],
+  [
+   "Canal",
+   "Channel",
+   "Canal"
+  ],
+  [
+   "Respondendo no chat",
+   "Replying in chat",
+   "Respondiendo en el chat"
+  ],
+  [
+   "obrigatório",
+   "required",
+   "obligatorio"
+  ],
+  [
+   "recomendado",
+   "recommended",
+   "recomendado"
+  ],
+  [
+   "opcional",
+   "optional",
+   "opcional"
+  ],
+  [
+   "Spotify não conectado",
+   "Spotify not connected",
+   "Spotify no conectado"
+  ],
+  [
+   "Conecte o Spotify na aba Configuração.",
+   "Connect Spotify in the Settings tab.",
+   "Conecta Spotify en la pestaña Configuración."
+  ],
+  [
+   "Dê play no Spotify ou peça uma música no chat.",
+   "Press play on Spotify or request a song in chat.",
+   "Dale play en Spotify o pide una canción en el chat."
+  ],
+  [
+   "Abra o Spotify e dê play em qualquer música pra ativar o player.",
+   "Open Spotify and play any song to activate the player.",
+   "Abre Spotify y reproduce cualquier canción para activar el reproductor."
+  ],
+  [
+   "{1}/{2} votos para pular",
+   "{1}/{2} votes to skip",
+   "{1}/{2} votos para saltar"
+  ],
+  [
+   "⚠️ Abra o Spotify e dê play para ativar o player.",
+   "⚠️ Open Spotify and press play to activate the player.",
+   "⚠️ Abre Spotify y dale play para activar el reproductor."
+  ],
+  [
+   "🔊 Earrape rolando!",
+   "🔊 Earrape on!",
+   "🔊 ¡Earrape sonando!"
+  ],
+  [
+   "Nenhum pedido na fila ainda.",
+   "No requests in the queue yet.",
+   "Todavía no hay pedidos en la cola."
+  ],
+  [
+   "Peça no chat com",
+   "Request in chat with",
+   "Pide en el chat con"
+  ],
+  [
+   "{1} [música] - [artista]",
+   "{1} [song] - [artist]",
+   "{1} [canción] - [artista]"
+  ],
+  [
+   "✅ Conectado como",
+   "✅ Connected as",
+   "✅ Conectado como"
+  ],
+  [
+   "Conectar outra conta",
+   "Connect another account",
+   "Conectar otra cuenta"
+  ],
+  [
+   "✅ Respondendo como",
+   "✅ Replying as",
+   "✅ Respondiendo como"
+  ],
+  [
+   "Login feito, mas \"Responder no chat\" está desligado",
+   "Signed in, but \"Reply in chat\" is off",
+   "Sesión iniciada, pero \"Responder en el chat\" está apagado"
+  ],
+  [
+   "⚠️ O login venceu. Clique em \"Entrar na Twitch\" de novo.",
+   "⚠️ The login expired. Click \"Sign in to Twitch\" again.",
+   "⚠️ La sesión venció. Haz clic en \"Iniciar sesión en Twitch\" de nuevo."
+  ],
+  [
+   "Pra criar playlists, reconecte o Spotify (passo 1 da Sincronização).",
+   "To create playlists, reconnect Spotify (Setup step 1).",
+   "Para crear playlists, vuelve a conectar Spotify (paso 1 de la configuración)."
+  ],
+  [
+   "Escolha uma live e crie uma playlist privada com as músicas dela.",
+   "Pick a stream and create a private playlist with its songs.",
+   "Elige un directo y crea una playlist privada con sus canciones."
+  ],
+  [
+   "Todos",
+   "Everyone",
+   "Todos"
+  ],
+  [
+   "Mods",
+   "Mods",
+   "Mods"
+  ],
+  [
+   "Subs e mods",
+   "Subs and mods",
+   "Subs y mods"
+  ],
+  [
+   "VIPs e mods",
+   "VIPs and mods",
+   "VIPs y mods"
+  ],
+  [
+   "Subs, VIPs e mods",
+   "Subs, VIPs and mods",
+   "Subs, VIPs y mods"
+  ],
+  [
+   "música - artista",
+   "song - artist",
+   "canción - artista"
+  ],
+  [
+   "Pede uma música (também aceita link do Spotify)",
+   "Requests a song (Spotify links work too)",
+   "Pide una canción (también acepta enlaces de Spotify)"
+  ],
+  [
+   "Mostra o que está tocando, quem pediu e o link",
+   "Shows what's playing, who requested it and the link",
+   "Muestra qué está sonando, quién la pidió y el enlace"
+  ],
+  [
+   "Mostra as próximas 3 e a posição do seu pedido",
+   "Shows the next 3 and your request's position",
+   "Muestra las próximas 3 y la posición de tu pedido"
+  ],
+  [
+   "Tira o seu último pedido (pediu errado)",
+   "Removes your last request (wrong song)",
+   "Quita tu último pedido (te equivocaste)"
+  ],
+  [
+   "Vota para pular a música atual",
+   "Votes to skip the current song",
+   "Vota para saltar la canción actual"
+  ],
+  [
+   "Toca a música atual de novo, logo depois dela",
+   "Plays the current song again, right after it",
+   "Pone la canción actual otra vez, justo después de ella"
+  ],
+  [
+   "Mostra o volume",
+   "Shows the volume",
+   "Muestra el volumen"
+  ],
+  [
+   "Muda o volume",
+   "Changes the volume",
+   "Cambia el volumen"
+  ],
+  [
+   "música",
+   "song",
+   "canción"
+  ],
+  [
+   "Pede uma música na frente da fila",
+   "Requests a song at the front of the queue",
+   "Pide una canción al frente de la cola"
+  ],
+  [
+   "Volume no máximo por alguns segundos",
+   "Maximum volume for a few seconds",
+   "Volumen al máximo por unos segundos"
+  ],
+  [
+   "Tira o último pedido do fulano",
+   "Removes that person's last request",
+   "Quita el último pedido de esa persona"
+  ],
+  [
+   "Pula a música atual",
+   "Skips the current song",
+   "Salta la canción actual"
+  ],
+  [
+   "Abre / fecha os pedidos",
+   "Opens / closes requests",
+   "Abre / cierra los pedidos"
+  ],
+  [
+   "fora do ar",
+   "offline",
+   "sin conexión"
+  ],
+  [
+   "Novidades da versão v{1}",
+   "What's new in v{1}",
+   "Novedades de la versión v{1}"
+  ],
+  [
+   "Idioma",
+   "Language",
+   "Idioma"
+  ],
+  [
+   "Automático",
+   "Automatic",
+   "Automático"
+  ],
+  [
+   "Idioma do app e das respostas do bot no chat",
+   "Language of the app and of the bot's chat replies",
+   "Idioma de la app y de las respuestas del bot en el chat"
+  ],
+  [
+   "tocando agora",
+   "now playing",
+   "sonando ahora"
+  ],
+  [
+   "A seguir",
+   "Up next",
+   "A continuación"
+  ],
+  [
+   "Tocar ou pausar",
+   "Play or pause",
+   "Reproducir o pausar"
+  ],
+  [
+   "Voltar música",
+   "Previous song",
+   "Canción anterior"
+  ],
+  [
+   "Banir a música atual",
+   "Ban the current song",
+   "Prohibir la canción actual"
+  ],
+  [
+   "Abrir ou fechar pedidos",
+   "Open or close requests",
+   "Abrir o cerrar pedidos"
+  ],
+  [
+   "mods",
+   "mods",
+   "mods"
+  ],
+  [
+   "subs e mods",
+   "subs and mods",
+   "subs y mods"
+  ],
+  [
+   "VIPs e mods",
+   "VIPs and mods",
+   "VIPs y mods"
+  ],
+  [
+   "subs, VIPs e mods",
+   "subs, VIPs and mods",
+   "subs, VIPs y mods"
+  ],
+  [
+   "todos",
+   "everyone",
+   "todos"
+  ],
+  [
+   "O {1} é só pra {2}.",
+   "{1} is only for {2}.",
+   "{1} es solo para {2}."
+  ],
+  [
+   "O {1} é só pra {2}. Use {3} pra votar pra pular.",
+   "{1} is only for {2}. Use {3} to vote to skip.",
+   "{1} es solo para {2}. Usa {3} para votar para saltar."
+  ],
+  [
+   "🔒 Os pedidos de música estão fechados agora.",
+   "🔒 Song requests are closed right now.",
+   "🔒 Los pedidos de canciones están cerrados ahora."
+  ],
+  [
+   "Use: {1} nome da música - artista (ou link do Spotify)",
+   "Use: {1} song name - artist (or a Spotify link)",
+   "Usa: {1} nombre de la canción - artista (o enlace de Spotify)"
+  ],
+  [
+   "✍️ Escreva o nome da música (e o artista, se souber).",
+   "✍️ Type the song name (and the artist, if you know it).",
+   "✍️ Escribe el nombre de la canción (y el artista, si lo sabes)."
+  ],
+  [
+   "Agora só subs e VIPs podem pedir música.",
+   "Right now only subs and VIPs can request songs.",
+   "Ahora solo los subs y VIPs pueden pedir canciones."
+  ],
+  [
+   "⏳ Espere {1}s para pedir outra música.",
+   "⏳ Wait {1}s to request another song.",
+   "⏳ Espera {1}s para pedir otra canción."
+  ],
+  [
+   "Você já tem {1} música(s) na fila. Espere tocar!",
+   "You already have {1} song(s) in the queue. Wait for it to play!",
+   "Ya tienes {1} canción(es) en la cola. ¡Espera a que suene!"
+  ],
+  [
+   "📛 A fila está cheia, tente daqui a pouco.",
+   "📛 The queue is full, try again in a bit.",
+   "📛 La cola está llena, inténtalo en un rato."
+  ],
+  [
+   "🎵 Só dá pra pedir música (não playlist, álbum ou artista). Mande o link de uma música.",
+   "🎵 You can only request songs (not playlists, albums or artists). Send a song link.",
+   "🎵 Solo se pueden pedir canciones (no playlists, álbumes ni artistas). Manda el enlace de una canción."
+  ],
+  [
+   "🔗 Só aceito link de música do Spotify. Ou escreva o nome da música.",
+   "🔗 Only Spotify song links work. Or type the song name.",
+   "🔗 Solo acepto enlaces de canciones de Spotify. O escribe el nombre de la canción."
+  ],
+  [
+   "🔍 Não achei \"{1}\". Tente nome da música + artista.",
+   "🔍 Couldn't find \"{1}\". Try song name + artist.",
+   "🔍 No encontré \"{1}\". Prueba nombre de la canción + artista."
+  ],
+  [
+   "🚫 Essa música foi banida aqui.",
+   "🚫 That song is banned here.",
+   "🚫 Esa canción está prohibida aquí."
+  ],
+  [
+   "🚫 \"{1}\" é explícita e não é permitida.",
+   "🚫 \"{1}\" is explicit and isn't allowed.",
+   "🚫 \"{1}\" es explícita y no está permitida."
+  ],
+  [
+   "🚫 \"{1}\" passa de {2} minutos.",
+   "🚫 \"{1}\" is longer than {2} minutes.",
+   "🚫 \"{1}\" dura más de {2} minutos."
+  ],
+  [
+   "🚫 Essa música não é permitida aqui.",
+   "🚫 That song isn't allowed here.",
+   "🚫 Esa canción no está permitida aquí."
+  ],
+  [
+   "🎶 \"{1}\" já está tocando agora!",
+   "🎶 \"{1}\" is already playing!",
+   "🎶 ¡\"{1}\" ya está sonando!"
+  ],
+  [
+   "\"{1}\" já está na fila!",
+   "\"{1}\" is already in the queue!",
+   "¡\"{1}\" ya está en la cola!"
+  ],
+  [
+   "⏳ \"{1}\" está esperando a aprovação do streamer.",
+   "⏳ \"{1}\" is waiting for the streamer's approval.",
+   "⏳ \"{1}\" está esperando la aprobación del streamer."
+  ],
+  [
+   "🎵 \"{1}\" entrou na fila (posição {2}).",
+   "🎵 \"{1}\" was added to the queue (position {2}).",
+   "🎵 \"{1}\" entró en la cola (posición {2})."
+  ],
+  [
+   "🎵 \"{1}\" entrou na fila (posição {2}). ⚡ Furou a fila!",
+   "🎵 \"{1}\" was added to the queue (position {2}). ⚡ Jumped the queue!",
+   "🎵 \"{1}\" entró en la cola (posición {2}). ⚡ ¡Saltó la cola!"
+  ],
+  [
+   "Nada tocando no momento.",
+   "Nothing playing right now.",
+   "No suena nada ahora."
+  ],
+  [
+   "🎶 Tocando agora: {1}",
+   "🎶 Now playing: {1}",
+   "🎶 Sonando ahora: {1}"
+  ],
+  [
+   "🎶 Tocando agora: {1} (pedida por {2}) → {3}",
+   "🎶 Now playing: {1} (requested by {2}) → {3}",
+   "🎶 Sonando ahora: {1} (pedida por {2}) → {3}"
+  ],
+  [
+   "🎶 Tocando agora: {1} → {2}",
+   "🎶 Now playing: {1} → {2}",
+   "🎶 Sonando ahora: {1} → {2}"
+  ],
+  [
+   "A fila está vazia. Peça com {1} música - artista",
+   "The queue is empty. Request with {1} song - artist",
+   "La cola está vacía. Pide con {1} canción - artista"
+  ],
+  [
+   "A fila está vazia. Peça com {1} música - artista | Sua música está esperando aprovação.",
+   "The queue is empty. Request with {1} song - artist | Your song is waiting for approval.",
+   "La cola está vacía. Pide con {1} canción - artista | Tu canción está esperando aprobación."
+  ],
+  [
+   "📜 {1} | Sua música está na posição {2}.",
+   "📜 {1} | Your song is at position {2}.",
+   "📜 {1} | Tu canción está en la posición {2}."
+  ],
+  [
+   "📜 {1} | Sua música está esperando aprovação.",
+   "📜 {1} | Your song is waiting for approval.",
+   "📜 {1} | Tu canción está esperando aprobación."
+  ],
+  [
+   "📜 {1} ...e mais {2} | Sua música está na posição {3}.",
+   "📜 {1} ...and {2} more | Your song is at position {3}.",
+   "📜 {1} ...y {2} más | Tu canción está en la posición {3}."
+  ],
+  [
+   "📜 {1} ...e mais {2} | Sua música está esperando aprovação.",
+   "📜 {1} ...and {2} more | Your song is waiting for approval.",
+   "📜 {1} ...y {2} más | Tu canción está esperando aprobación."
+  ],
+  [
+   "📜 {1} ...e mais {2}",
+   "📜 {1} ...and {2} more",
+   "📜 {1} ...y {2} más"
+  ],
+  [
+   "Você não tem música na fila.",
+   "You don't have a song in the queue.",
+   "No tienes ninguna canción en la cola."
+  ],
+  [
+   "{1} não tem música na fila.",
+   "{1} doesn't have a song in the queue.",
+   "{1} no tiene ninguna canción en la cola."
+  ],
+  [
+   "❌ \"{1}\" foi tirada da fila.",
+   "❌ \"{1}\" was removed from the queue.",
+   "❌ \"{1}\" fue quitada de la cola."
+  ],
+  [
+   "A votação para pular está desligada.",
+   "Vote skipping is turned off.",
+   "La votación para saltar está apagada."
+  ],
+  [
+   "⏭️ O chat votou e \"{1}\" foi pulada!",
+   "⏭️ Chat voted and \"{1}\" was skipped!",
+   "⏭️ ¡El chat votó y \"{1}\" fue saltada!"
+  ],
+  [
+   "🗳️ Voto contado: {1}/{2} para pular.",
+   "🗳️ Vote counted: {1}/{2} to skip.",
+   "🗳️ Voto contado: {1}/{2} para saltar."
+  ],
+  [
+   "⚠️ O StreamBeats não está conectado ao Spotify agora.",
+   "⚠️ StreamBeats isn't connected to Spotify right now.",
+   "⚠️ StreamBeats no está conectado a Spotify ahora."
+  ],
+  [
+   "Não consegui ver o volume agora.",
+   "Couldn't check the volume right now.",
+   "No pude ver el volumen ahora."
+  ],
+  [
+   "🔊 Volume: {1}%",
+   "🔊 Volume: {1}%",
+   "🔊 Volumen: {1}%"
+  ],
+  [
+   "🔊 Volume: {1}% (máximo pelo chat)",
+   "🔊 Volume: {1}% (chat maximum)",
+   "🔊 Volumen: {1}% (máximo desde el chat)"
+  ],
+  [
+   "Só {1} podem mudar o volume.",
+   "Only {1} can change the volume.",
+   "Solo {1} pueden cambiar el volumen."
+  ],
+  [
+   "O Spotify desse PC não deixa mudar o volume.",
+   "Spotify on this PC doesn't allow changing the volume.",
+   "El Spotify de esta PC no permite cambiar el volumen."
+  ],
+  [
+   "Espera o earrape acabar 😅",
+   "Wait for the earrape to end 😅",
+   "Espera a que termine el earrape 😅"
+  ],
+  [
+   "Use: {1} 50",
+   "Use: {1} 50",
+   "Usa: {1} 50"
+  ],
+  [
+   "Só {1} podem usar o earrape.",
+   "Only {1} can use earrape.",
+   "Solo {1} pueden usar el earrape."
+  ],
+  [
+   "⏳ Próximo earrape em {1} min.",
+   "⏳ Next earrape in {1} min.",
+   "⏳ Próximo earrape en {1} min."
+  ],
+  [
+   "Só {1} podem furar a fila.",
+   "Only {1} can jump the queue.",
+   "Solo {1} pueden saltar la cola."
+  ],
+  [
+   "⏳ Você pode furar a fila de novo em {1} min.",
+   "⏳ You can jump the queue again in {1} min.",
+   "⏳ Puedes saltar la cola de nuevo en {1} min."
+  ],
+  [
+   "🔁 \"{1}\" já é a repetição. Uma vez só por música!",
+   "🔁 \"{1}\" is already the repeat. Only once per song!",
+   "🔁 \"{1}\" ya es la repetición. ¡Solo una vez por canción!"
+  ],
+  [
+   "🔁 \"{1}\" já vai tocar de novo.",
+   "🔁 \"{1}\" is already going to play again.",
+   "🔁 \"{1}\" ya va a sonar otra vez."
+  ],
+  [
+   "🔁 \"{1}\" vai tocar de novo logo depois desta.",
+   "🔁 \"{1}\" will play again right after this one.",
+   "🔁 \"{1}\" va a sonar otra vez justo después de esta."
+  ],
+  [
+   "🔁 \"{1}\" vai tocar de novo depois da próxima.",
+   "🔁 \"{1}\" will play again after the next one.",
+   "🔁 \"{1}\" va a sonar otra vez después de la próxima."
+  ],
+  [
+   "🔁 {1} pediu pra repetir \"{2}\"",
+   "🔁 {1} asked to repeat \"{2}\"",
+   "🔁 {1} pidió repetir \"{2}\""
+  ],
+  [
+   "O streamer pode devolver seus pontos pela Twitch.",
+   "The streamer can refund your points on Twitch.",
+   "El streamer puede devolverte los puntos por Twitch."
+  ],
+  [
+   "⚠️ Deu um erro ao falar com o Spotify, o streamer pode devolver seus pontos.",
+   "⚠️ Something went wrong talking to Spotify, the streamer can refund your points.",
+   "⚠️ Hubo un error al hablar con Spotify, el streamer puede devolverte los puntos."
+  ],
+  [
+   "⏭️ Pulando a música.",
+   "⏭️ Skipping the song.",
+   "⏭️ Saltando la canción."
+  ],
+  [
+   "🔓 Pedidos de música abertos!",
+   "🔓 Song requests are open!",
+   "🔓 ¡Pedidos de canciones abiertos!"
+  ],
+  [
+   "🔒 Pedidos de música fechados.",
+   "🔒 Song requests are closed.",
+   "🔒 Pedidos de canciones cerrados."
+  ],
+  [
+   "⚠️ Deu um erro ao falar com o Spotify, tenta de novo daqui a pouco.",
+   "⚠️ Something went wrong talking to Spotify, try again in a bit.",
+   "⚠️ Hubo un error al hablar con Spotify, inténtalo en un rato."
+  ],
+  [
+   "↩️ @{1} seus pontos foram devolvidos.",
+   "↩️ @{1} your points were refunded.",
+   "↩️ @{1} tus puntos fueron devueltos."
+  ],
+  [
+   "🔊 Já tem um earrape tocando, espera acabar!",
+   "🔊 An earrape is already playing, wait for it to end!",
+   "🔊 ¡Ya hay un earrape sonando, espera a que termine!"
+  ],
+  [
+   "Não tem música tocando agora.",
+   "There's no song playing right now.",
+   "No hay ninguna canción sonando ahora."
+  ],
+  [
+   "O StreamBeats não está conectado ao Spotify agora.",
+   "StreamBeats isn't connected to Spotify right now.",
+   "StreamBeats no está conectado a Spotify ahora."
+  ],
+  [
+   "🔊 EARRAPE de {1}! ({2}s)",
+   "🔊 EARRAPE by {1}! ({2}s)",
+   "🔊 ¡EARRAPE de {1}! ({2}s)"
+  ],
+  [
+   "🎵 Pedir música",
+   "🎵 Request a song",
+   "🎵 Pedir canción"
+  ],
+  [
+   "⚡ Furar fila (música)",
+   "⚡ Jump the queue (song)",
+   "⚡ Saltar la cola (canción)"
+  ],
+  [
+   "🔊 Earrape",
+   "🔊 Earrape",
+   "🔊 Earrape"
+  ],
+  [
+   "Coloca a música no volume máximo por {1} segundos!",
+   "Puts the song at maximum volume for {1} seconds!",
+   "¡Pone la canción al volumen máximo por {1} segundos!"
+  ],
+  [
+   "Nome da música - artista (ou link do Spotify)",
+   "Song name - artist (or a Spotify link)",
+   "Nombre de la canción - artista (o enlace de Spotify)"
+  ],
+  [
+   "StreamBeats - Live {1}",
+   "StreamBeats - Stream {1}",
+   "StreamBeats - Directo {1}"
+  ],
+  [
+   "Músicas que tocaram na live (feita pelo StreamBeats).",
+   "Songs played on the stream (made by StreamBeats).",
+   "Canciones que sonaron en el directo (hecha por StreamBeats)."
+  ],
+  [
+   "📂 Fila recuperada: {1} pedido(s)",
+   "📂 Queue restored: {1} request(s)",
+   "📂 Cola recuperada: {1} pedido(s)"
+  ],
+  [
+   "🔒 Os pedidos continuam fechados, como estavam antes de o app fechar.",
+   "🔒 Requests are still closed, as they were before the app closed.",
+   "🔒 Los pedidos siguen cerrados, como estaban antes de cerrar la app."
+  ],
+  [
+   "O Spotify não está conectado (clique em \"Conectar Spotify\" no painel).",
+   "Spotify isn't connected (click \"Connect Spotify\" in the panel).",
+   "Spotify no está conectado (haz clic en \"Conectar Spotify\" en el panel)."
+  ],
+  [
+   "⚠️ O login do Spotify expirou. Clique em \"Conectar Spotify\" de novo.",
+   "⚠️ The Spotify login expired. Click \"Connect Spotify\" again.",
+   "⚠️ La sesión de Spotify venció. Haz clic en \"Conectar Spotify\" de nuevo."
+  ],
+  [
+   "O login expirou, conecte de novo.",
+   "The login expired, connect again.",
+   "La sesión venció, conéctate de nuevo."
+  ],
+  [
+   "⚠️ O Spotify pediu para ir mais devagar ({1}). O app espera {2} e tenta de novo sozinho.",
+   "⚠️ Spotify asked to slow down ({1}). The app waits {2} and tries again by itself.",
+   "⚠️ Spotify pidió ir más despacio ({1}). La app espera {2} y lo intenta de nuevo sola."
+  ],
+  [
+   "O Spotify pediu para ir mais devagar ({1}). Voltando em {2}",
+   "Spotify asked to slow down ({1}). Back in {2}",
+   "Spotify pidió ir más despacio ({1}). Vuelve en {2}"
+  ],
+  [
+   "o app chegou no limite de uso do Spotify",
+   "the app hit Spotify's usage limit",
+   "la app llegó al límite de uso de Spotify"
+  ],
+  [
+   "muitos pedidos seguidos",
+   "too many requests in a row",
+   "demasiados pedidos seguidos"
+  ],
+  [
+   "✅ O Spotify voltou a responder.",
+   "✅ Spotify is responding again.",
+   "✅ Spotify volvió a responder."
+  ],
+  [
+   "✅ Spotify conectado: {1}",
+   "✅ Spotify connected: {1}",
+   "✅ Spotify conectado: {1}"
+  ],
+  [
+   "⚠️ Essa conta não é Premium. O Spotify só deixa adicionar na fila com Premium.",
+   "⚠️ This account isn't Premium. Spotify only allows adding to the queue with Premium.",
+   "⚠️ Esta cuenta no es Premium. Spotify solo permite agregar a la cola con Premium."
+  ],
+  [
+   "🚫 Banida: {1}",
+   "🚫 Banned: {1}",
+   "🚫 Prohibida: {1}"
+  ],
+  [
+   "⚠️ \"{1}\" foi mandada pro Spotify mas não tocou. Tirando da fila.",
+   "⚠️ \"{1}\" was sent to Spotify but didn't play. Removing it from the queue.",
+   "⚠️ \"{1}\" se mandó a Spotify pero no sonó. Quitándola de la cola."
+  ],
+  [
+   "➡️ Próxima no Spotify: {1}",
+   "➡️ Next on Spotify: {1}",
+   "➡️ Siguiente en Spotify: {1}"
+  ],
+  [
+   "➡️ Próxima no Spotify: {1} (pedida por {2})",
+   "➡️ Next on Spotify: {1} (requested by {2})",
+   "➡️ Siguiente en Spotify: {1} (pedida por {2})"
+  ],
+  [
+   "⚠️ Nenhum aparelho do Spotify está ativo. Abra o Spotify e dê play em qualquer música.",
+   "⚠️ No Spotify device is active. Open Spotify and play any song.",
+   "⚠️ Ningún dispositivo de Spotify está activo. Abre Spotify y reproduce cualquier canción."
+  ],
+  [
+   "Essa já é a próxima.",
+   "That's already next.",
+   "Esa ya es la siguiente."
+  ],
+  [
+   "Vai tocar logo depois da que já está a caminho no Spotify.",
+   "It will play right after the one already on its way to Spotify.",
+   "Va a sonar justo después de la que ya está en camino a Spotify."
+  ],
+  [
+   "Essa live não está mais guardada (o app guarda só as 3 últimas).",
+   "That stream isn't saved anymore (the app keeps only the last 3).",
+   "Ese directo ya no está guardado (la app guarda solo los últimos 3)."
+  ],
+  [
+   "Ainda não tocou nenhuma música nessa live.",
+   "No songs have played on that stream yet.",
+   "Todavía no sonó ninguna canción en ese directo."
+  ],
+  [
+   "📀 Playlist criada no Spotify com {1} música(s): {2}",
+   "📀 Playlist created on Spotify with {1} song(s): {2}",
+   "📀 Playlist creada en Spotify con {1} canción(es): {2}"
+  ],
+  [
+   "🔊 Earrape de {1} ({2}s, depois volta para {3}%)",
+   "🔊 Earrape by {1} ({2}s, then back to {3}%)",
+   "🔊 Earrape de {1} ({2}s, luego vuelve a {3}%)"
+  ],
+  [
+   "🔉 Volume voltou para {1}%",
+   "🔉 Volume back to {1}%",
+   "🔉 El volumen volvió a {1}%"
+  ],
+  [
+   "⏭️ Pulando \"{1}\" (foi tirada da fila)",
+   "⏭️ Skipping \"{1}\" (it was removed from the queue)",
+   "⏭️ Saltando \"{1}\" (fue quitada de la cola)"
+  ],
+  [
+   "▶️ Tocando: {1}",
+   "▶️ Playing: {1}",
+   "▶️ Sonando: {1}"
+  ],
+  [
+   "▶️ Tocando: {1} (pedida por {2})",
+   "▶️ Playing: {1} (requested by {2})",
+   "▶️ Sonando: {1} (pedida por {2})"
+  ],
+  [
+   "⚠️ O login da Twitch venceu. Entre de novo no painel (Configuração → Sincronização, passo 3).",
+   "⚠️ The Twitch login expired. Sign in again in the panel (Settings → Setup, step 3).",
+   "⚠️ La sesión de Twitch venció. Inicia sesión de nuevo en el panel (Configuración → paso 3)."
+  ],
+  [
+   "O canal precisa ser Afiliado ou Parceiro da Twitch para ter pontos do canal.",
+   "The channel needs to be a Twitch Affiliate or Partner to have channel points.",
+   "El canal tiene que ser Afiliado o Partner de Twitch para tener puntos del canal."
+  ],
+  [
+   "🎁 Recompensa criada na Twitch: {1}",
+   "🎁 Reward created on Twitch: {1}",
+   "🎁 Recompensa creada en Twitch: {1}"
+  ],
+  [
+   "🎁 Recompensas do app removidas da Twitch.",
+   "🎁 The app's rewards were removed from Twitch.",
+   "🎁 Recompensas de la app quitadas de Twitch."
+  ],
+  [
+   "🎁 Recebendo os resgates de pontos do canal.",
+   "🎁 Receiving channel point redemptions.",
+   "🎁 Recibiendo los canjes de puntos del canal."
+  ],
+  [
+   "🎁 {1} resgatou \"{2}\"",
+   "🎁 {1} redeemed \"{2}\"",
+   "🎁 {1} canjeó \"{2}\""
+  ],
+  [
+   "🎁 {1} resgatou \"{2}\": {3}",
+   "🎁 {1} redeemed \"{2}\": {3}",
+   "🎁 {1} canjeó \"{2}\": {3}"
+  ],
+  [
+   "↩️ Pontos devolvidos para {1}.",
+   "↩️ Points refunded to {1}.",
+   "↩️ Puntos devueltos a {1}."
+  ],
+  [
+   "🔌 Desconectado do chat. Tentando de novo em 5 segundos...",
+   "🔌 Disconnected from chat. Trying again in 5 seconds...",
+   "🔌 Desconectado del chat. Intentando de nuevo en 5 segundos..."
+  ],
+  [
+   "🔌 O chat da Twitch parou de responder. Reconectando...",
+   "🔌 Twitch chat stopped responding. Reconnecting...",
+   "🔌 El chat de Twitch dejó de responder. Reconectando..."
+  ],
+  [
+   "💬 Lendo o chat de #{1}",
+   "💬 Reading #{1} chat",
+   "💬 Leyendo el chat de #{1}"
+  ],
+  [
+   "💬 Lendo o chat de #{1} (respondendo como {2})",
+   "💬 Reading #{1} chat (replying as {2})",
+   "💬 Leyendo el chat de #{1} (respondiendo como {2})"
+  ],
+  [
+   "⚠️ O login da Twitch foi recusado. Continuando só lendo o chat.",
+   "⚠️ The Twitch login was refused. Continuing in read-only mode.",
+   "⚠️ La sesión de Twitch fue rechazada. Sigo solo leyendo el chat."
+  ],
+  [
+   "📀 Live nova: a lista anterior ({1} música(s)) foi guardada e a contagem desta live começou.",
+   "📀 New stream: the previous list ({1} song(s)) was saved and this stream's count started.",
+   "📀 Directo nuevo: la lista anterior ({1} canción(es)) se guardó y empezó la cuenta de este directo."
+  ],
+  [
+   "📀 Live nova: depois de 4 horas sem música, a lista anterior ({1} música(s)) foi guardada.",
+   "📀 New stream: after 4 hours without music, the previous list ({1} song(s)) was saved.",
+   "📀 Directo nuevo: después de 4 horas sin música, la lista anterior ({1} canción(es)) se guardó."
+  ],
+  [
+   "🔄 A Twitch voltou a responder. Entrando de novo com o seu login...",
+   "🔄 Twitch is responding again. Signing in again...",
+   "🔄 Twitch volvió a responder. Iniciando sesión de nuevo..."
+  ],
+  [
+   "O Spotify não está conectado. Conecte na Sincronização.",
+   "Spotify isn't connected. Connect it in Setup.",
+   "Spotify no está conectado. Conéctalo en la configuración."
+  ],
+  [
+   "O login do Spotify não vale mais. Conecte de novo na Sincronização.",
+   "The Spotify login is no longer valid. Connect again in Setup.",
+   "La sesión de Spotify ya no vale. Conéctate de nuevo en la configuración."
+  ],
+  [
+   "⚠️ Não consegui falar com o Spotify agora. Confira a internet e tente de novo.",
+   "⚠️ Couldn't reach Spotify right now. Check the internet and try again.",
+   "⚠️ No pude hablar con Spotify ahora. Revisa internet e inténtalo de nuevo."
+  ],
+  [
+   "🔄 Spotify conferido pelo painel.",
+   "🔄 Spotify checked from the panel.",
+   "🔄 Spotify revisado desde el panel."
+  ],
+  [
+   "Spotify conectado, mas fechado no PC: abra o Spotify e dê play.",
+   "Spotify is connected but closed on the PC: open Spotify and press play.",
+   "Spotify conectado, pero cerrado en la PC: abre Spotify y dale play."
+  ],
+  [
+   "✅ Spotify funcionando.",
+   "✅ Spotify working.",
+   "✅ Spotify funcionando."
+  ],
+  [
+   "O login da Twitch venceu. Entre de novo na Sincronização (passo 3).",
+   "The Twitch login expired. Sign in again in Setup (step 3).",
+   "La sesión de Twitch venció. Inicia sesión de nuevo en la configuración (paso 3)."
+  ],
+  [
+   "O login da Twitch não vale mais. Entre de novo na Sincronização.",
+   "The Twitch login is no longer valid. Sign in again in Setup.",
+   "La sesión de Twitch ya no vale. Inicia sesión de nuevo en la configuración."
+  ],
+  [
+   "🔄 Twitch conferida pelo painel.",
+   "🔄 Twitch checked from the panel.",
+   "🔄 Twitch revisado desde el panel."
+  ],
+  [
+   "Não consegui entrar no chat de #{1}. Confira o nome do canal e a internet.",
+   "Couldn't join #{1} chat. Check the channel name and the internet.",
+   "No pude entrar al chat de #{1}. Revisa el nombre del canal e internet."
+  ],
+  [
+   "✅ Chat de #{1} conectado.",
+   "✅ #{1} chat connected.",
+   "✅ Chat de #{1} conectado."
+  ],
+  [
+   "✅ Chat de #{1} conectado · a live está no ar!",
+   "✅ #{1} chat connected · the stream is live!",
+   "✅ Chat de #{1} conectado · ¡el directo está al aire!"
+  ],
+  [
+   "🚩 Atenção: \"{1}\" tem o termo \"{2}\"",
+   "🚩 Heads up: \"{1}\" has the term \"{2}\"",
+   "🚩 Atención: \"{1}\" tiene el término \"{2}\""
+  ],
+  [
+   "🎁 Recompensa de \"{1}\" detectada e salva!",
+   "🎁 \"{1}\" reward detected and saved!",
+   "🎁 ¡Recompensa de \"{1}\" detectada y guardada!"
+  ],
+  [
+   "⬆️ Nova versão do StreamBeats disponível: v{1}",
+   "⬆️ New StreamBeats version available: v{1}",
+   "⬆️ Nueva versión de StreamBeats disponible: v{1}"
+  ],
+  [
+   "Não consegui procurar atualizações agora.",
+   "Couldn't check for updates right now.",
+   "No pude buscar actualizaciones ahora."
+  ],
+  [
+   "⬇️ Baixando a versão {1}...",
+   "⬇️ Downloading version {1}...",
+   "⬇️ Descargando la versión {1}..."
+  ],
+  [
+   "✅ Atualizado para a versão {1}. Reabrindo...",
+   "✅ Updated to version {1}. Reopening...",
+   "✅ Actualizado a la versión {1}. Reabriendo..."
+  ],
+  [
+   "🎛️ Stream Deck: {1}",
+   "🎛️ Stream Deck: {1}",
+   "🎛️ Stream Deck: {1}"
+  ],
+  [
+   "🎛️ Atalhos pro Stream Deck criados em: {1}",
+   "🎛️ Stream Deck shortcuts created in: {1}",
+   "🎛️ Accesos directos del Stream Deck creados en: {1}"
+  ],
+  [
+   "🎛️ Atalhos criados na pasta \"{1}\". É só arrastar cada um pro botão do Stream Deck.",
+   "🎛️ Shortcuts created in the \"{1}\" folder. Just drag each one onto a Stream Deck button.",
+   "🎛️ Accesos directos creados en la carpeta \"{1}\". Solo arrastra cada uno a un botón del Stream Deck."
+  ],
+  [
+   "🎛️ Comando testado. Pra testar o atalho do Stream Deck, clique antes em \"Criar atalhos\".",
+   "🎛️ Command tested. To test the Stream Deck shortcut, click \"Create shortcuts\" first.",
+   "🎛️ Comando probado. Para probar el acceso directo del Stream Deck, haz clic antes en \"Crear accesos directos\"."
+  ],
+  [
+   "✅ O atalho \"{1}\" funcionou. Se o botão do Stream Deck não funcionar, o problema está no programa dele: use a ação de abrir arquivo e escolha esse atalho.",
+   "✅ The \"{1}\" shortcut worked. If the Stream Deck button doesn't, the problem is in its software: use the open file action and pick this shortcut.",
+   "✅ El acceso directo \"{1}\" funcionó. Si el botón del Stream Deck no funciona, el problema está en su programa: usa la acción de abrir archivo y elige este acceso directo."
+  ],
+  [
+   "⚠️ O atalho \"{1}\" não respondeu. Clique em \"Criar atalhos\" pra refazer e arraste de novo pro Stream Deck.",
+   "⚠️ The \"{1}\" shortcut didn't respond. Click \"Create shortcuts\" to remake them and drag it onto the Stream Deck again.",
+   "⚠️ El acceso directo \"{1}\" no respondió. Haz clic en \"Crear accesos directos\" para rehacerlos y arrástralo de nuevo al Stream Deck."
+  ],
+  [
+   "🎛️ Os atalhos do Stream Deck foram refeitos pro lugar novo do app. Se algum botão parar, arraste o atalho de novo.",
+   "🎛️ The Stream Deck shortcuts were remade for the app's new location. If a button stops working, drag the shortcut again.",
+   "🎛️ Los accesos directos del Stream Deck se rehicieron para la nueva ubicación de la app. Si algún botón deja de funcionar, arrastra el acceso directo de nuevo."
+  ],
+  [
+   "🔓 Pedidos abertos.",
+   "🔓 Requests open.",
+   "🔓 Pedidos abiertos."
+  ],
+  [
+   "🔒 Pedidos fechados.",
+   "🔒 Requests closed.",
+   "🔒 Pedidos cerrados."
+  ],
+  [
+   "Desligando...",
+   "Shutting down...",
+   "Apagando..."
+  ],
+  [
+   "não configurada",
+   "not set up",
+   "no configurada"
+  ]
+ ]
+}

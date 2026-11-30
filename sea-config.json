@@ -9,6 +9,7 @@
     "CHANGELOG.md": "CHANGELOG.md",
     "assets/streambeats.ico": "assets/streambeats.ico",
     "assets/streambeats_256x256.png": "assets/streambeats_256x256.png",
-    "assets/streambeats_512x512.png": "assets/streambeats_512x512.png"
+    "assets/streambeats_512x512.png": "assets/streambeats_512x512.png",
+    "idiomas.json": "idiomas.json"
   }
 }

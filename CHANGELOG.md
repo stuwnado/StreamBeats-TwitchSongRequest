@@ -2,6 +2,16 @@
 
 O que mudou em cada versão, em poucas palavras.
 
+## v1.2.0 (2026-11-30)
+
+Permissão por comando, !repeat, inglês e espanhol e um painel mais caprichado.
+
+- Moderação → Permissões dos comandos: em cada comando, marque se Viewers, Subs ou VIPs podem usar. Mods, Moderador Líder e o dono do canal sempre podem tudo.
+- Comando novo !repeat: a música que está tocando toca de novo logo depois dela (uma vez por música).
+- Botão de idioma no topo do painel: português, inglês ou espanhol. O bot responde no chat no mesmo idioma. No Automático, segue o idioma do Windows.
+- Stream Deck: o botão Testar agora abre o atalho de verdade e avisa se funcionou. Se o app mudar de pasta, os atalhos são refeitos sozinhos.
+- Caixinhas de marcar, barra de volume e setinhas no estilo do app, e os comandos agrupados por assunto nas tabelas.
+
 ## v1.1.3 (2026-11-22)
 
 Moderador Líder agora é reconhecido como mod.

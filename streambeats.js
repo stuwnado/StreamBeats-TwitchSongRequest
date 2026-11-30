@@ -23,7 +23,7 @@ let sea = null;
 try { sea = require('node:sea'); } catch { /* Node antigo */ }
 const EH_EXE = !!(sea && sea.isSea && sea.isSea());
 
-const VERSAO = '1.1.3';
+const VERSAO = '1.2.0';
 // Repositório do GitHub de onde o app baixa atualizações ("usuario/repositorio").
 // Vazio = atualização automática desligada.
 const GITHUB_REPO = 'stuwnado/StreamBeats-TwitchSongRequest';
@@ -78,7 +78,17 @@ const INTERVALO_PAUSADO_OFFLINE_MS = 120000; // pausado com a live fora do ar
 const ESPERAS_BLOQUEIO_SEG = [60, 120, 300, 600, 900]; // bloqueio sem prazo do Spotify: espera cada vez mais
 const TIPOS_RECOMPENSA = ['pedido', 'prioridade', 'earrape'];
 const NOMES_RECOMPENSA = { pedido: 'Pedir música', prioridade: 'Furar fila', earrape: 'Earrape' };
-const NIVEIS = ['desligado', 'mods', 'vips', 'subs', 'todos'];
+// Comandos com permissão editável e quem pode usar (fora os mods) quando o app é instalado.
+// 'viewers' = todo mundo; 'subs' = inscritos; 'vips' = VIPs.
+const PERMISSOES_PADRAO = [
+  ['tocando', ['viewers']], ['fila', ['viewers']], ['remover', ['viewers']], ['voteskip', ['viewers']],
+  ['repetir', []], ['volume', []], ['furarfila', ['subs', 'vips']], ['earrape', ['subs', 'vips']],
+  ['pular', []], ['remover_outros', []], ['abrir_fechar', []],
+];
+const GRUPOS_PERMISSAO = ['viewers', 'subs', 'vips'];
+const IDIOMAS = ['auto', 'pt', 'en', 'es'];
+// as versões até a 1.1.3 tinham só duas caixas de escolha (volume e "comandos especiais")
+const DE_NIVEL_ANTIGO = { desligado: [], mods: [], vips: ['vips'], subs: ['subs', 'vips'], todos: ['viewers'] };
 
 let TEM_TERMINAL = false;
 try { TEM_TERMINAL = !!(process.stdout && process.stdout.isTTY) && !process.argv.includes('--oculto'); } catch { /* sem janela */ }
@@ -105,13 +115,15 @@ const CONFIG_PADRAO = {
   palavras_alerta: [],
   usuarios_bloqueados: [],
   musicas_banidas: [],
-  permissao_volume: 'mods',
   volume_max_chat: 80,
-  permissao_extras: 'subs',
+  // quem pode usar cada comando, além dos mods (mods, Moderador Líder e o dono sempre podem tudo)
+  permissoes: Object.fromEntries(PERMISSOES_PADRAO),
   earrape_segundos: 3,
   earrape_espera_minutos: 5,
   furarfila_espera_minutos: 0,
   ultima_versao_vista: '', // última versão cuja janela de "Novidades" o streamer já viu
+  idioma: 'auto', // 'auto' (o do Windows), 'pt', 'en' ou 'es': painel e respostas do bot no chat
+  deck_alvo: '', // pra onde os atalhos do Stream Deck apontam (se o app mudar de lugar, eles são refeitos)
   recompensa_pedido_id: '',
   recompensa_prioridade_id: '',
   recompensa_earrape_id: '',
@@ -131,6 +143,7 @@ const CONFIG_PADRAO = {
     volmenos: ['!vol-'],
     furarfila: ['!furarfila'],
     earrape: ['!earrape'],
+    repetir: ['!repeat', '!repetir'],
   },
 };
 
@@ -344,14 +357,30 @@ function alertaDe(f) {
 // Moderador Líder (2025) tem selo próprio, "lead_moderator", no lugar do "moderator".
 const ehMod = (msg) => !!msg.mod || ['broadcaster', 'moderator', 'lead_moderator'].some((b) => msg.badges.has(b));
 const ehSubOuVip = (msg) => ['subscriber', 'founder', 'vip'].some((b) => msg.badges.has(b));
-function temPermissao(msg, nivel) {
-  if (nivel === 'desligado') return false;
-  if (ehMod(msg) || nivel === 'todos') return true;
-  if (nivel === 'subs') return ehSubOuVip(msg);
-  if (nivel === 'vips') return msg.badges.has('vip');
-  return false;
+const ehSub = (msg) => ['subscriber', 'founder'].some((b) => msg.badges.has(b));
+function pode(msg, chave) {
+  if (ehMod(msg)) return true;
+  const l = cfg.permissoes[chave] || [];
+  return l.includes('viewers') || (l.includes('subs') && ehSub(msg)) || (l.includes('vips') && msg.badges.has('vip'));
 }
-const QUEM_PODE = { mods: 'mods', vips: 'VIPs e mods', subs: 'subs, VIPs e mods', todos: 'todos' };
+// "subs, VIPs e mods", "mods"...
+function quemPode(chave) {
+  const l = cfg.permissoes[chave] || [];
+  if (l.includes('viewers')) return 'todos';
+  const p = [l.includes('subs') && 'subs', l.includes('vips') && 'VIPs', 'mods'].filter(Boolean);
+  return p.length === 1 ? p[0] : p.slice(0, -1).join(', ') + ' e ' + p[p.length - 1];
+}
+function normalizarPermissoes(c) {
+  const antigas = c.permissoes && typeof c.permissoes === 'object' ? c.permissoes : null;
+  const migrar = { volume: c.permissao_volume, furarfila: c.permissao_extras, earrape: c.permissao_extras };
+  const n = {};
+  for (const [k, padrao] of PERMISSOES_PADRAO) {
+    let l = antigas && Array.isArray(antigas[k]) ? antigas[k] : (!antigas && DE_NIVEL_ANTIGO[migrar[k]]) || padrao;
+    l = GRUPOS_PERMISSAO.filter((g) => l.includes(g));
+    n[k] = l.includes('viewers') ? ['viewers'] : l; // viewer = todo mundo
+  }
+  return n;
+}
 
 // ---------------------------------------------------------------- config
 function normalizarConfig(c) {
@@ -369,6 +398,7 @@ function normalizarConfig(c) {
   n.twitch_client_id = String(n.twitch_client_id || '').trim();
   if (!/^[0-9a-z]{20,40}$/i.test(n.twitch_client_id)) n.twitch_client_id = '';
   for (const k of ['responder_no_chat', 'bloquear_explicitas', 'somente_subs_e_vips', 'aprovar_pedidos', 'esconder_overlay_pausado', 'pedidos_abertos']) n[k] = !!n[k];
+  n.idioma = IDIOMAS.includes(n.idioma) ? n.idioma : 'auto';
   const P = CONFIG_PADRAO; // valor inválido volta pro padrão
   n.cooldown_segundos = inteiro(n.cooldown_segundos, P.cooldown_segundos, 0, 3600);
   n.max_pedidos_por_pessoa = inteiro(n.max_pedidos_por_pessoa, P.max_pedidos_por_pessoa, 1, 100);
@@ -380,8 +410,8 @@ function normalizarConfig(c) {
   n.earrape_segundos = inteiro(n.earrape_segundos, P.earrape_segundos, 1, 60);
   n.earrape_espera_minutos = inteiro(n.earrape_espera_minutos, P.earrape_espera_minutos, 0, 1440);
   n.furarfila_espera_minutos = inteiro(n.furarfila_espera_minutos, P.furarfila_espera_minutos, 0, 1440);
-  n.permissao_volume = ['mods', 'subs', 'todos'].includes(n.permissao_volume) ? n.permissao_volume : P.permissao_volume;
-  n.permissao_extras = NIVEIS.includes(n.permissao_extras) ? n.permissao_extras : P.permissao_extras;
+  n.permissoes = normalizarPermissoes(c);
+  delete n.permissao_volume; delete n.permissao_extras;
   n.ultima_versao_vista = /^\d+\.\d+\.\d+$/.test(String(n.ultima_versao_vista || '')) ? String(n.ultima_versao_vista) : '';
   n.palavras_bloqueadas = [...new Set(lista(n.palavras_bloqueadas).map(norm).filter(Boolean))];
   n.palavras_alerta = [...new Set(lista(n.palavras_alerta).map(norm).filter(Boolean))];
@@ -874,7 +904,7 @@ async function criarPlaylist(qual) {
   if (!uris.length) throw new Error('Ainda não tocou nenhuma música nessa live.');
   if (!podeCriarPlaylist()) throw new Error('Clique em "Conectar outra conta" no Spotify (Configuração → Sincronização) e autorize de novo para liberar a criação de playlist.');
   const dia = new Date(live.desde || Date.now()).toLocaleDateString('pt-BR');
-  const corpo = { name: `StreamBeats - Live ${dia}`, description: 'Músicas que tocaram na live (feita pelo StreamBeats).', public: false };
+  const corpo = { name: t(`StreamBeats - Live ${dia}`), description: t('Músicas que tocaram na live (feita pelo StreamBeats).'), public: false };
   let pl;
   try {
     pl = await spotify('POST', '/me/playlists', { json: corpo });
@@ -956,7 +986,7 @@ async function aoTrocarMusica(item) {
         if (historico.faixas[i].uri === f.uri) { pedidoPor = historico.faixas[i].pedidoPor || null; break; }
       }
     }
-    tocandoAgora = { ...f, pedidoPor, usuario, alerta: pedido ? pedido.alerta : alertaDe(f) };
+    tocandoAgora = { ...f, pedidoPor, usuario, alerta: pedido ? pedido.alerta : alertaDe(f), repeticao: !!(pedido && pedido.repeticao) };
     separarSeFoiOutraLive();
     if (!historico.desde) historico.desde = Date.now();
     if (item.type !== 'episode') historico.faixas.push({ uri: f.uri, titulo: f.titulo, pedidoPor, quando: Date.now() });
@@ -971,6 +1001,7 @@ async function aoTrocarMusica(item) {
 
 let atualizando = false;
 let ultimaReconferenciaSpotify = 0;
+let playerAntes = null; // a conferência anterior, pra ver quando a mesma música recomeça
 async function atualizarPlayer() {
   if (!spotifyConectado() || atualizando || Date.now() < pausaSpotifyAte) return;
   atualizando = true;
@@ -996,7 +1027,12 @@ async function atualizarPlayer() {
       ? { tocando: !!player.is_playing, progresso: player.progress_ms || 0, duracao: item.duration_ms || 0, quando: Date.now() }
       : null;
     const uri = item ? item.uri : null;
-    if (uri !== ultimaUri) {
+    const antes = playerAntes;
+    playerAntes = estado.player;
+    const recomecou = uri && uri === ultimaUri && antes && estado.player
+      && pedidos.some((p) => p.enviado && p.uri === uri)
+      && estado.player.progresso + 5000 < antes.progresso + (antes.tocando ? estado.player.quando - antes.quando : 0);
+    if (uri !== ultimaUri || recomecou) {
       ultimaUri = uri;
       await aoTrocarMusica(item);
     }
@@ -1117,17 +1153,17 @@ async function helix(metodo, rota, params, corpo) {
 // ---------------------------------------------------------------- pontos do canal criados pelo app
 function corpoRecompensa(qual) {
   const base = {
-    title: { pedido: '🎵 Pedir música', prioridade: '⚡ Furar fila (música)', earrape: '🔊 Earrape' }[qual],
+    title: t({ pedido: '🎵 Pedir música', prioridade: '⚡ Furar fila (música)', earrape: '🔊 Earrape' }[qual]),
     cost: cfg.custos[qual],
     is_enabled: true,
     should_redemptions_skip_request_queue: false,
   };
   if (qual === 'earrape') {
-    const c = { ...base, prompt: `Coloca a música no volume máximo por ${cfg.earrape_segundos} segundos!`, is_user_input_required: false, background_color: '#FF4F6B' };
+    const c = { ...base, prompt: t(`Coloca a música no volume máximo por ${cfg.earrape_segundos} segundos!`), is_user_input_required: false, background_color: '#FF4F6B' };
     if (cfg.earrape_espera_minutos > 0) { c.is_global_cooldown_enabled = true; c.global_cooldown_seconds = cfg.earrape_espera_minutos * 60; }
     return c;
   }
-  return { ...base, prompt: 'Nome da música - artista (ou link do Spotify)', is_user_input_required: true, background_color: qual === 'pedido' ? '#9147FF' : '#FFB31A' };
+  return { ...base, prompt: t('Nome da música - artista (ou link do Spotify)'), is_user_input_required: true, background_color: qual === 'pedido' ? '#9147FF' : '#FFB31A' };
 }
 function traduzirErroRecompensa(e) {
   if (e.semResposta) return e; // "a Twitch não respondeu a tempo" já está claro
@@ -1690,24 +1726,96 @@ async function reverificarTwitch() {
   return { conectado: true, mensagem: `✅ Chat de #${cfg.canal_twitch} conectado${estado.aoVivo ? ' · a live está no ar!' : '.'}` };
 }
 
+// ---------------------------------------------------------------- idiomas (português, inglês e espanhol)
+// O app é escrito em português; idiomas.json tem cada frase em inglês e espanhol. Frases com {1}, {2}...
+// têm partes que mudam (nome da música, número...). O painel usa o mesmo arquivo e o mesmo tradutor.
+function criarTradutor(frases, coluna) {
+  const exatos = new Map(); const ancorados = []; const soltos = [];
+  const escapar = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const f of frases) {
+    const pt = f[0]; const tr = f[coluna];
+    if (!tr || tr === pt) continue;
+    if (!/\{\d+\}/.test(pt)) { exatos.set(pt, tr); if (pt.length >= 12) soltos.push({ pt, tr }); continue; }
+    const fonte = pt.split(/(\{\d+\})/).map((p) => (/^\{\d+\}$/.test(p) ? '(.+?)' : escapar(p))).join('');
+    ancorados.push({ pt, re: new RegExp('^' + fonte + '$', 's'), tr });
+    if (!/^\{\d+\}|\{\d+\}$/.test(pt)) soltos.push({ pt, re: new RegExp(fonte, 's'), tr });
+  }
+  ancorados.sort((a, b) => b.pt.length - a.pt.length);
+  soltos.sort((a, b) => b.pt.length - a.pt.length);
+  // pedaço capturado só é traduzido se for uma expressão curta conhecida (ex.: "subs e mods"), nunca um nome de música
+  const captura = (c) => (c && c.length < 25 && /^[a-z]/.test(c) && exatos.has(c) ? exatos.get(c) : c);
+  const preencher = (tr, m) => tr.replace(/\{(\d+)\}/g, (_, k) => captura(m[Number(k)]));
+  const cache = new Map();
+  function traduzirLimpo(s) {
+    if (exatos.has(s)) return exatos.get(s);
+    for (const a of ancorados) { const m = a.re.exec(s); if (m) return preencher(a.tr, m); }
+    let r = s;
+    for (const p of soltos) {
+      if (p.re) r = r.replace(p.re, (...m) => preencher(p.tr, m));
+      else if (r.includes(p.pt)) r = r.split(p.pt).join(p.tr);
+    }
+    return r;
+  }
+  return function traduzir(texto) {
+    if (typeof texto !== 'string' || !/[A-Za-zÀ-ú]/.test(texto)) return texto;
+    if (cache.has(texto)) return cache.get(texto);
+    const ini = texto.match(/^\s*/)[0]; const fim = texto.match(/\s*$/)[0];
+    let s = texto.trim();
+    let r = traduzirLimpo(s);
+    if (r === s && /\s{2,}|\n/.test(s)) { const u = s.replace(/\s+/g, ' '); const r2 = traduzirLimpo(u); if (r2 !== u) r = r2; }
+    const out = ini + r + fim;
+    if (cache.size > 3000) cache.clear();
+    cache.set(texto, out);
+    return out;
+  };
+}
+// "auto" segue o idioma do Windows (o que não for português nem espanhol vira inglês)
+function idiomaDoSistema() {
+  let l = '';
+  try { l = Intl.DateTimeFormat().resolvedOptions().locale || ''; } catch { /* sem Intl */ }
+  l = (process.env.STREAMBEATS_IDIOMA_SISTEMA || l).toLowerCase();
+  return l.startsWith('pt') ? 'pt' : l.startsWith('es') ? 'es' : 'en';
+}
+const idiomaAtual = () => (cfg && cfg.idioma && cfg.idioma !== 'auto' ? cfg.idioma : idiomaDoSistema());
+const tradutores = {};
+function t(texto) {
+  const idioma = idiomaAtual();
+  if (idioma === 'pt') return texto;
+  if (!tradutores[idioma]) {
+    try {
+      const d = JSON.parse(lerArquivo('idiomas.json').toString('utf8'));
+      tradutores[idioma] = criarTradutor(d.frases, idioma === 'en' ? 1 : 2);
+    } catch (e) {
+      log('⚠️ Não consegui abrir as traduções: ' + e.message);
+      tradutores[idioma] = (x) => x;
+    }
+  }
+  return tradutores[idioma](texto);
+}
+
 // ---------------------------------------------------------------- comandos do chat
-// Viewer mandou !skip: explica que é só pra mods (no máximo 1 vez por minuto pra cada viewer, pra não virar spam).
-const avisoSkipPara = new Map();
-function avisarSkipSoMods(msg, cmd) {
+// Alguém mandou um comando que não pode usar: explica quem pode (no máximo 1 vez por minuto
+// pra cada viewer e comando, pra não virar spam). No !skip, sugere o !voteskip.
+const avisoNaoPodePara = new Map();
+function avisarNaoPode(msg, cmd, chave) {
   const agora = Date.now();
-  if (agora - (avisoSkipPara.get(msg.usuario) || 0) < 60000) return;
-  avisoSkipPara.set(msg.usuario, agora);
-  const votar = cfg.votos_para_pular > 0 && cfg.comandos.voteskip[0];
-  responder(msg, votar ? `O ${cmd} é só pra mods. Use ${votar} pra votar pra pular.` : `O ${cmd} é só pra mods.`);
+  const k = msg.usuario + ' ' + chave;
+  if (agora - (avisoNaoPodePara.get(k) || 0) < 60000) return;
+  avisoNaoPodePara.set(k, agora);
+  const texto = `O ${cmd} é só pra ${quemPode(chave)}.`;
+  const votar = chave === 'pular' && cfg.votos_para_pular > 0 && pode(msg, 'voteskip') && cfg.comandos.voteskip[0];
+  responder(msg, votar ? `${texto} Use ${votar} pra votar pra pular.` : texto);
 }
 
 function responder(msg, texto) {
+  texto = t(texto);
   log(`   ↳ ${msg.teste ? '(teste) ' : '@' + msg.nome + ': '}${texto}`);
   if (msg.teste || !irc || !irc.podeFalar) return;
   // resposta a uma mensagem do chat vira "respondendo a"; resgate de pontos vira "@nome ..."
   irc.falar(msg.id ? texto : `@${msg.nome} ${texto}`, msg.id || null);
 }
 function falarNoChat(texto) {
+  texto = t(texto);
   log('   ↳ ' + texto);
   if (irc && irc.podeFalar) irc.falar(texto);
 }
@@ -1783,8 +1891,11 @@ function cmdFila(msg) {
   return responder(msg, `📜 ${txt}` + (l.length > 3 ? ` ...e mais ${l.length - 3}` : '') + minha);
 }
 
-function cmdRemover(msg, arg, mod) {
-  const alvo = mod && arg ? norm(arg).replace(/^@/, '').split(/\s/)[0] : msg.usuario;
+function cmdRemover(msg, arg, cmd) {
+  const outro = arg ? norm(arg).replace(/^@/, '').split(/\s/)[0] : '';
+  if (outro && outro !== msg.usuario && !pode(msg, 'remover_outros')) return avisarNaoPode(msg, cmd + ' @fulano', 'remover_outros');
+  if (!outro && !pode(msg, 'remover')) return avisarNaoPode(msg, cmd, 'remover');
+  const alvo = outro || msg.usuario;
   const doAlvo = [...naFila(), ...pendentes].filter((p) => p.usuario === alvo).sort((a, b) => a.quando - b.quando);
   if (!doAlvo.length) return responder(msg, alvo === msg.usuario ? 'Você não tem música na fila.' : `${alvo} não tem música na fila.`);
   const p = doAlvo[doAlvo.length - 1];
@@ -1810,7 +1921,7 @@ async function cmdVolume(msg, tipo, arg) {
   if (!spotifyConectado()) return responder(msg, '⚠️ O StreamBeats não está conectado ao Spotify agora.');
   const atual = estado.spotify.volume;
   if (tipo === 'volume' && !arg) return responder(msg, atual == null ? 'Não consegui ver o volume agora.' : `🔊 Volume: ${atual}%`);
-  if (!temPermissao(msg, cfg.permissao_volume)) return responder(msg, `Só ${QUEM_PODE[cfg.permissao_volume]} podem mudar o volume.`);
+  if (!pode(msg, 'volume')) return responder(msg, `Só ${quemPode('volume')} podem mudar o volume.`);
   if (!estado.spotify.suportaVolume) return responder(msg, 'O Spotify desse PC não deixa mudar o volume.');
   if (Date.now() < earrapeAte) return responder(msg, 'Espera o earrape acabar 😅');
   let novo;
@@ -1827,9 +1938,7 @@ async function cmdVolume(msg, tipo, arg) {
 }
 
 async function cmdEarrape(msg) {
-  if (!temPermissao(msg, cfg.permissao_extras)) {
-    return responder(msg, cfg.permissao_extras === 'desligado' ? 'O earrape pelo chat está desligado.' : `Só ${QUEM_PODE[cfg.permissao_extras]} podem usar o earrape.`);
-  }
+  if (!pode(msg, 'earrape')) return responder(msg, `Só ${quemPode('earrape')} podem usar o earrape.`);
   const espera = cfg.earrape_espera_minutos * 60000;
   if (!ehMod(msg) && Date.now() < ultimoEarrapeChat + espera) {
     return responder(msg, `⏳ Próximo earrape em ${Math.ceil((ultimoEarrapeChat + espera - Date.now()) / 60000)} min.`);
@@ -1841,9 +1950,7 @@ async function cmdEarrape(msg) {
 }
 
 async function cmdFurarFila(msg, arg) {
-  if (!temPermissao(msg, cfg.permissao_extras)) {
-    return responder(msg, cfg.permissao_extras === 'desligado' ? 'O furar fila pelo chat está desligado.' : `Só ${QUEM_PODE[cfg.permissao_extras]} podem furar a fila.`);
-  }
+  if (!pode(msg, 'furarfila')) return responder(msg, `Só ${quemPode('furarfila')} podem furar a fila.`);
   const mod = ehMod(msg);
   if (!mod && !pedidosAbertos) return responder(msg, '🔒 Os pedidos de música estão fechados agora.');
   const espera = cfg.furarfila_espera_minutos * 60000;
@@ -1853,6 +1960,31 @@ async function cmdFurarFila(msg, arg) {
   }
   const ok = await cmdPedir(msg, arg, mod, { recompensa: true, prioridade: true });
   if (ok) ultimoFurarFilaDe.set(msg.usuario, Date.now());
+  return undefined;
+}
+
+async function cmdRepetir(msg, cmd) {
+  if (!pode(msg, 'repetir')) return avisarNaoPode(msg, cmd, 'repetir');
+  const t = tocandoAgora;
+  if (!t || !/^spotify:track:/.test(t.uri || '')) return responder(msg, 'Nada tocando no momento.');
+  const mod = ehMod(msg);
+  if (!pedidosAbertos && !mod) return responder(msg, '🔒 Os pedidos de música estão fechados agora.');
+  if (t.repeticao) return responder(msg, `🔁 "${t.titulo}" já é a repetição. Uma vez só por música!`);
+  if ([...naFila(), ...pendentes].some((p) => p.uri === t.uri)) return responder(msg, `🔁 "${t.titulo}" já vai tocar de novo.`);
+  if (cfg.musicas_banidas.some((m) => m.uri === t.uri)) return responder(msg, '🚫 Essa música foi banida aqui.');
+  if (!mod && totalAtivos() >= cfg.max_fila_total) return responder(msg, '📛 A fila está cheia, tente daqui a pouco.');
+  const campos = ['uri', 'titulo', 'nome', 'artistas', 'imagem', 'duracao', 'explicita', 'album'];
+  const p = {
+    id: proximoId++, ...Object.fromEntries(campos.map((k) => [k, t[k]])),
+    usuario: t.usuario || msg.usuario, pedidoPor: t.pedidoPor || msg.nome, quando: Date.now(),
+    prioridade: true, repeticao: true, alerta: t.alerta || null, enviado: false, enviadoEm: 0, pular: false, idMensagem: msg.id || null,
+  };
+  const i = primeiraPosicaoLivre(); // logo depois do que já foi mandado pro Spotify
+  pedidos.splice(i, 0, p);
+  salvarFila();
+  log(`🔁 ${msg.nome} pediu pra repetir "${t.titulo}"`);
+  responder(msg, i === 0 ? `🔁 "${t.titulo}" vai tocar de novo logo depois desta.` : `🔁 "${t.titulo}" vai tocar de novo depois da próxima.`);
+  await alimentarSpotify();
   return undefined;
 }
 
@@ -1903,19 +2035,21 @@ async function aoMensagem(msg) {
   log(`💬 ${msg.nome}: ${texto}`);
   try {
     if (c.pedir.includes(cmd)) await cmdPedir(msg, arg, mod);
-    else if (c.tocando.includes(cmd)) cmdTocando(msg);
-    else if (c.fila.includes(cmd)) cmdFila(msg);
-    else if (c.remover.includes(cmd)) cmdRemover(msg, arg, mod);
-    else if (c.voteskip.includes(cmd)) await cmdVoteskip(msg);
+    else if (c.tocando.includes(cmd)) { if (pode(msg, 'tocando')) cmdTocando(msg); else avisarNaoPode(msg, cmd, 'tocando'); }
+    else if (c.fila.includes(cmd)) { if (pode(msg, 'fila')) cmdFila(msg); else avisarNaoPode(msg, cmd, 'fila'); }
+    else if (c.remover.includes(cmd)) cmdRemover(msg, arg, cmd);
+    else if (c.voteskip.includes(cmd)) { if (pode(msg, 'voteskip')) await cmdVoteskip(msg); else avisarNaoPode(msg, cmd, 'voteskip'); }
+    else if (c.repetir.includes(cmd)) await cmdRepetir(msg, cmd);
     else if (c.volume.includes(cmd)) await cmdVolume(msg, 'volume', arg);
     else if (c.volmais.includes(cmd)) await cmdVolume(msg, 'volmais', arg);
     else if (c.volmenos.includes(cmd)) await cmdVolume(msg, 'volmenos', arg);
     else if (c.earrape.includes(cmd)) await cmdEarrape(msg);
     else if (c.furarfila.includes(cmd)) await cmdFurarFila(msg, arg);
-    else if (c.pular.includes(cmd) && mod) { await pular(); responder(msg, '⏭️ Pulando a música.'); }
-    else if (c.pular.includes(cmd)) avisarSkipSoMods(msg, cmd);
-    else if (c.abrir.includes(cmd) && mod) { definirPedidosAbertos(true); responder(msg, '🔓 Pedidos de música abertos!'); }
-    else if (c.fechar.includes(cmd) && mod) { definirPedidosAbertos(false); responder(msg, '🔒 Pedidos de música fechados.'); }
+    else if (c.pular.includes(cmd) && pode(msg, 'pular')) { await pular(); responder(msg, '⏭️ Pulando a música.'); }
+    else if (c.pular.includes(cmd)) avisarNaoPode(msg, cmd, 'pular');
+    else if ((c.abrir.includes(cmd) || c.fechar.includes(cmd)) && !pode(msg, 'abrir_fechar')) avisarNaoPode(msg, cmd, 'abrir_fechar');
+    else if (c.abrir.includes(cmd)) { definirPedidosAbertos(true); responder(msg, '🔓 Pedidos de música abertos!'); }
+    else if (c.fechar.includes(cmd)) { definirPedidosAbertos(false); responder(msg, '🔒 Pedidos de música fechados.'); }
   } catch (e) {
     log('❗ Erro: ' + e.message);
     responder(msg, e.semLogin ? '⚠️ O StreamBeats não está conectado ao Spotify agora.' : '⚠️ Deu um erro ao falar com o Spotify, tenta de novo daqui a pouco.');
@@ -2027,6 +2161,7 @@ const ARQUIVOS_PUBLICOS = {
   '/icone.png': ['assets/streambeats_256x256.png', 'image/png'],
   '/icone-512.png': ['assets/streambeats_512x512.png', 'image/png'],
   '/overlay': ['overlay.html', 'text/html; charset=utf-8'],
+  '/idiomas.json': ['idiomas.json', 'application/json; charset=utf-8'],
 };
 const MANIFESTO = JSON.stringify({
   name: 'StreamBeats - TwitchSongRequest',
@@ -2103,7 +2238,8 @@ function estadoParaPainel() {
         ...livesAnteriores.map((l) => ({ id: String(l.desde), desde: l.desde, quantidade: urisDaLive(l).length }))],
     },
     aprendendoRecompensa,
-    novidades: lerNovidades(),
+    novidades: idiomaAtual() === 'pt' ? lerNovidades() : null,
+    idioma: idiomaAtual(),
     deck: {
       comandos: Object.entries(COMANDOS_DECK).map(([id, [nome, icone]]) => ({ id, nome, icone })),
       pasta: path.join(PASTA, 'Atalhos pro Stream Deck'),
@@ -2117,6 +2253,7 @@ function estadoParaOverlay() {
   const t = tocandoAgora;
   return {
     versao: VERSAO, // o overlay se recarrega sozinho quando o app muda de versão (pega as correções sem mexer no OBS)
+    idioma: idiomaAtual(),
     tocando: t ? { uri: t.uri, nome: t.nome, artistas: t.artistas, titulo: t.titulo, imagem: t.imagem, pedidoPor: t.pedidoPor } : null,
     player: estado.player,
     proximas: naFila().slice(0, 3).map((p) => ({ titulo: p.titulo, nome: p.nome, artistas: p.artistas, pedidoPor: p.pedidoPor })),
@@ -2239,6 +2376,8 @@ async function acaoDoPainel(a) {
     }
     case 'deck':
       return executarComandoDeck(String(a.acao || ''));
+    case 'testar-atalho':
+      return testarAtalhoDeck(String(a.acao || ''));
     default:
       return 'Ação desconhecida.';
   }
@@ -2266,7 +2405,7 @@ async function executarComandoDeck(acao) {
 
 const textoPs = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 // Cria um atalho (.lnk) pra cada comando. O Stream Deck só precisa "abrir" o atalho.
-async function criarAtalhosDeck() {
+async function criarAtalhosDeck(abrirPasta = true) {
   if (process.platform !== 'win32') throw new Error('Os atalhos do Stream Deck só funcionam no Windows.');
   const pasta = path.join(PASTA, 'Atalhos pro Stream Deck');
   fs.mkdirSync(pasta, { recursive: true });
@@ -2290,30 +2429,70 @@ async function criarAtalhosDeck() {
     p.on('exit', (codigo) => (codigo === 0 ? ok() : falhou(new Error('Não consegui criar os atalhos (código ' + codigo + ').'))));
     p.on('error', falhou);
   });
-  exec(`explorer "${pasta}"`, { windowsHide: true });
+  cfg.deck_alvo = process.execPath;
+  salvarConfig();
+  if (abrirPasta) exec(`explorer "${pasta}"`, { windowsHide: true });
   log('🎛️ Atalhos pro Stream Deck criados em: ' + pasta);
   return pasta;
+}
+const pastaAtalhosDeck = () => path.join(PASTA, 'Atalhos pro Stream Deck');
+const arquivoAtalhoDeck = (acao) => path.join(pastaAtalhosDeck(), `StreamBeats - ${COMANDOS_DECK[acao][0]}.lnk`);
+// O app mudou de lugar ou de nome (ou os atalhos são de uma versão antiga): refaz os atalhos sozinho,
+// pra eles não apontarem pra um .exe que não existe mais.
+async function conferirAtalhosDeck() {
+  if (process.platform !== 'win32' || !fs.existsSync(pastaAtalhosDeck()) || cfg.deck_alvo === process.execPath) return;
+  try {
+    await criarAtalhosDeck(false);
+    log('🎛️ Os atalhos do Stream Deck foram refeitos pro lugar novo do app. Se algum botão parar, arraste o atalho de novo.');
+  } catch (e) { log('⚠️ Não consegui refazer os atalhos do Stream Deck: ' + e.message); }
+}
+
+// Botão "Testar" do painel: abre o próprio atalho (igual a dar dois cliques nele) e espera o comando chegar.
+// Se funcionar aqui e não no Stream Deck, o problema está no programa do Stream Deck.
+let testeDeck = null;
+async function testarAtalhoDeck(acao) {
+  if (!COMANDOS_DECK[acao]) return 'Comando desconhecido.';
+  const lnk = arquivoAtalhoDeck(acao);
+  if (process.platform !== 'win32' || !fs.existsSync(lnk)) {
+    await executarComandoDeck(acao);
+    return '🎛️ Comando testado. Pra testar o atalho do Stream Deck, clique antes em "Criar atalhos".';
+  }
+  const chegou = new Promise((ok) => { testeDeck = { acao, ok }; setTimeout(() => ok(false), 10000); });
+  exec(`explorer "${lnk}"`, { windowsHide: true });
+  const deuCerto = await chegou;
+  testeDeck = null;
+  if (deuCerto) return `✅ O atalho "${COMANDOS_DECK[acao][0]}" funcionou. Se o botão do Stream Deck não funcionar, o problema está no programa dele: use a ação de abrir arquivo e escolha esse atalho.`;
+  log(`⚠️ Stream Deck: o atalho "${COMANDOS_DECK[acao][0]}" foi aberto, mas o comando não chegou em 10s.`);
+  return `⚠️ O atalho "${COMANDOS_DECK[acao][0]}" não respondeu. Clique em "Criar atalhos" pra refazer e arraste de novo pro Stream Deck.`;
 }
 
 // Quem roda "StreamBeats --deck=pular": manda o comando pro StreamBeats aberto e sai, sem janela.
 async function enviarComandoDeck(acao) {
   let chave;
-  try { chave = fs.readFileSync(ARQ_CONTROLE, 'utf8').trim(); } catch { return; } // o app não está aberto
+  try { chave = fs.readFileSync(ARQ_CONTROLE, 'utf8').trim(); } catch {
+    log(`⚠️ Stream Deck: o atalho "${acao}" foi apertado, mas o StreamBeats não está aberto.`);
+    return;
+  }
   try {
-    await fetch(`http://127.0.0.1:${PORTA}/api/controle`, {
+    const r = await fetch(`http://127.0.0.1:${PORTA}/api/controle`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Controle': chave },
       body: JSON.stringify({ acao }),
       signal: AbortSignal.timeout(5000),
     });
-  } catch { /* o app não respondeu */ }
+    if (!r.ok) log(`⚠️ Stream Deck: o StreamBeats recusou o atalho "${acao}" (${r.status}). Feche e abra o app de novo.`);
+  } catch {
+    log(`⚠️ Stream Deck: o atalho "${acao}" foi apertado, mas o StreamBeats não respondeu.`);
+  }
 }
 
 async function tratarControle(req, res) {
   if (req.method !== 'POST' || req.headers['x-controle'] !== CHAVE_CONTROLE) return json(res, 403, { erro: 'chave inválida' });
   const corpo = await lerCorpo(req).catch(() => null);
   try {
-    const aviso = await executarComandoDeck(String((corpo && corpo.acao) || ''));
+    const acao = String((corpo && corpo.acao) || '');
+    if (testeDeck && testeDeck.acao === acao) testeDeck.ok(true);
+    const aviso = await executarComandoDeck(acao);
     return json(res, 200, { ok: true, aviso });
   } catch (e) {
     log('❗ Stream Deck: ' + e.message);
@@ -2563,6 +2742,7 @@ async function main() {
   setInterval(verificarAoVivo, 60000); // a live está no ar? (confere a cada minuto)
   setInterval(recuperarTwitch, 30000); // abriu sem internet? quando a Twitch voltar, entra com o login de novo
   setInterval(conferirLoginTwitch, 3600000); // a Twitch exige conferir o login de hora em hora (o da abertura é feito ao conectar o chat)
+  setTimeout(conferirAtalhosDeck, 5000); // o app mudou de lugar? refaz os atalhos do Stream Deck
   if (GITHUB_REPO) {
     setTimeout(() => procurarAtualizacao(), 10000);
     setInterval(() => procurarAtualizacao(), 6 * 3600000);

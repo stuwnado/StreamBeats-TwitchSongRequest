@@ -107,10 +107,15 @@ function mostrarCartao(cartao) {
   visivel = true;
 }
 
+let idioma = 'pt';
+// o overlay tem só duas frases: não precisa do arquivo de traduções inteiro
+const FRASES = { en: { 'pedida por': 'requested by', 'A seguir': 'Up next' }, es: { 'pedida por': 'pedida por', 'A seguir': 'A continuación' } };
+const frase = (t) => (FRASES[idioma] && FRASES[idioma][t]) || t;
 let versaoDoApp = null;
 async function atualizar() {
   try {
     est = await (await fetch('/overlay/estado', { cache: 'no-store' })).json();
+    idioma = est.idioma || 'pt';
   } catch {
     est = null;
   }
@@ -139,7 +144,7 @@ async function atualizar() {
       $('#nome').textContent = t.nome || t.titulo;
       $('#artista').textContent = t.artistas || '';
       $('#por').hidden = !t.pedidoPor;
-      $('#por').textContent = t.pedidoPor ? 'pedida por ' + t.pedidoPor : '';
+      $('#por').textContent = t.pedidoPor ? frase('pedida por') + ' ' + t.pedidoPor : '';
     }
     if (sumir) { cartao.classList.add('escondido'); visivel = false; }
     else if (trocou || !visivel) mostrarCartao(cartao);
@@ -149,7 +154,7 @@ async function atualizar() {
   const prox = (est && est.proximas) || [];
   f.hidden = !mostrarFila || !prox.length || !t || !visivel;
   if (!f.hidden) {
-    f.innerHTML = '<b>A seguir</b>' + prox.map((p, i) =>
+    f.innerHTML = '<b>' + frase('A seguir') + '</b>' + prox.map((p, i) =>
       `<div>${i + 1}. ${esc(p.nome || p.titulo)}${p.artistas ? ' - ' + esc(p.artistas) : ''}${p.pedidoPor ? ` <span>(${esc(p.pedidoPor)})</span>` : ''}</div>`).join('');
   }
 }
