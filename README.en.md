@@ -46,7 +46,7 @@ Per-person limits, maximum queue size, maximum song length, banned songs and vot
 
 ## Stream Deck
 
-One button per command. Works with Fifine, Elgato and others: just drag the shortcut onto the button.
+One button per command. On FIFINE (AmpliGame D6), one click installs the StreamBeats plugin. On Elgato and others, just drag the shortcut onto the button.
 
 <p align="center"><img src="docs/en/stream-deck.png" width="560" alt="Stream Deck with the StreamBeats buttons"></p>
 

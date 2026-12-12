@@ -16,7 +16,7 @@ Roda no PC dele, de graça, sem limite de pedidos e sem mandar dados para sites 
 - **Pontos do canal:** o app cria as recompensas na Twitch (Pedir música, Furar fila, Earrape), liga e desliga cada uma e **devolve os pontos sozinho** quando um pedido falha.
 - **Overlay pro OBS**, com capa, nome, barra de tempo, quem pediu e as próximas músicas.
 - **Controles do Spotify no painel:** voltar, play/pausa, pular e volume.
-- **Stream Deck** (Fifine, Elgato e outros): um atalho pra cada comando, é só arrastar pro botão.
+- **Stream Deck**: plugin pronto pro FIFINE (AmpliGame D6) e um atalho pra cada comando pra Elgato e outros.
 - **Status sempre à vista:** dois cartões no canto mostram a Twitch (ao vivo, offline, desconectada) e o Spotify (tocando, pausado, desconectado).
 - **Histórico das 3 últimas lives**, com botão pra criar uma playlist no Spotify com as músicas da live que você escolher.
 - A fila fica **salva no PC**, e o app roda **sem janela preta**.
@@ -108,14 +108,25 @@ Só existem em canal **Afiliado ou Parceiro** da Twitch (é a Twitch que libera)
 A caixinha **Alinhar à direita** muda os dois links.
 Com a opção **Esconder o overlay quando a música estiver pausada** (ligada no começo), o overlay sai da tela uns segundos depois de pausar e volta sozinho quando der play (pelo painel, chat ou Stream Deck é na hora; pelo próprio Spotify pode levar até uns 20 segundos).
 Quando o app muda de versão, o overlay se recarrega sozinho no OBS: não precisa apagar e criar a fonte de novo.
+Se o OBS abrir antes do app, ou o app reiniciar, o overlay espera e aparece sozinho quando o app ligar (vale depois que ele abrir uma vez com o app ligado).
 Também continua existindo o arquivo `tocando_agora.txt`, pra quem prefere uma fonte de texto simples.
 
 **Dica pro earrape:** coloque um filtro **Limitador** na fonte de áudio do Spotify no OBS, pra não estourar o som da live.
 
-## Stream Deck (Fifine, Elgato e outros)
+## Stream Deck
+
+### FIFINE (AmpliGame D6)
+
+1. Em **Configuração → Stream Deck**, clique em **Instalar no FIFINE**.
+2. Feche o **Control Deck** pelo ícone perto do relógio (botão direito → sair) e abra de novo.
+3. Na lista de ações do Control Deck, abra **StreamBeats** e arraste cada botão pra uma tecla: Play/Pausa, Pular, Voltar, Banir, Pedidos, Vol +, Vol - e Earrape.
+
+A tecla manda o comando direto pro StreamBeats, sem abrir janela. Com o app fechado, ela mostra um sinal de alerta. Quando o app atualiza, o plugin se atualiza sozinho.
+
+### Elgato e outros: atalhos
 
 1. Em **Configuração → Stream Deck**, clique em **Criar atalhos**. Abre uma pasta com um atalho pra cada comando: tocar/pausar, pular, voltar, banir a atual, abrir/fechar pedidos, volume +10, volume -10 e earrape.
-2. No programa do Stream Deck (ex.: o da Fifine D6/AmpliGame), **arraste cada atalho pra um botão** (ou use a ação de abrir programa/arquivo e escolha o atalho).
+2. No programa do Stream Deck, **arraste cada atalho pra um botão** (ou use a ação de abrir programa/arquivo e escolha o atalho).
 3. Apertar o botão manda o comando pro StreamBeats que já está aberto, sem abrir janela.
 
 **Não funcionou?** No painel, clique em **Testar** ao lado do comando: ele abre o atalho do mesmo jeito que o Stream Deck faz e avisa se o comando chegou. Se funcionar no Testar e não no botão, o problema é no programa do Stream Deck: use a ação de abrir arquivo/programa e escolha o atalho. Se o app mudar de pasta ou de nome, os atalhos são refeitos sozinhos (aí é só arrastar de novo pro botão, se algum parar).

@@ -112,6 +112,7 @@ let idioma = 'pt';
 const FRASES = { en: { 'pedida por': 'requested by', 'A seguir': 'Up next' }, es: { 'pedida por': 'pedida por', 'A seguir': 'A continuación' } };
 const frase = (t) => (FRASES[idioma] && FRASES[idioma][t]) || t;
 let versaoDoApp = null;
+const VERSAO_PAGINA = '__VERSAO__'; // o app troca pela versão ao mandar a página
 async function atualizar() {
   try {
     est = await (await fetch('/overlay/estado', { cache: 'no-store' })).json();
@@ -119,9 +120,10 @@ async function atualizar() {
   } catch {
     est = null;
   }
-  // O app foi atualizado: recarrega o overlay pra pegar a versão nova (sem precisar mexer no OBS)
+  // O app foi atualizado (ou esta é a cópia antiga guardada no OBS): recarrega pra pegar a versão nova, sem mexer no OBS
   if (est && est.versao) {
-    if (versaoDoApp && est.versao !== versaoDoApp) { location.reload(); return; }
+    const minha = VERSAO_PAGINA.startsWith('__') ? versaoDoApp : VERSAO_PAGINA;
+    if (minha && est.versao !== minha) { location.reload(); return; }
     versaoDoApp = est.versao;
   }
   if (demo && !(est && est.tocando)) {
@@ -165,6 +167,8 @@ function barra() {
   const agora = Math.min(p.duracao, p.progresso + (p.tocando ? Date.now() - p.quando : 0));
   $('#barra').style.width = (agora / p.duracao * 100) + '%';
 }
+// Cópia do overlay guardada no OBS: se o app estiver fechado quando o OBS carregar, ela aparece e espera o app.
+if ('serviceWorker' in navigator && !demo) navigator.serviceWorker.register('/overlay-sw.js', { scope: '/overlay' }).catch(() => {});
 atualizar();
 setInterval(atualizar, 1500);
 setInterval(barra, 1000);

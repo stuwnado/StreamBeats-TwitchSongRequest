@@ -2434,6 +2434,206 @@
    "não configurada",
    "not set up",
    "no configurada"
+  ],
+  [
+   "Desfazer",
+   "Undo",
+   "Deshacer"
+  ],
+  [
+   "saiu da fila",
+   "left the queue",
+   "salió de la cola"
+  ],
+  [
+   "Buscando…",
+   "Searching…",
+   "Buscando…"
+  ],
+  [
+   "Na fila",
+   "In the queue",
+   "En la cola"
+  ],
+  [
+   "Próxima",
+   "Next",
+   "Siguiente"
+  ],
+  [
+   "Tocando agora",
+   "Now playing",
+   "Sonando ahora"
+  ],
+  [
+   "Posição da música",
+   "Song position",
+   "Posición de la canción"
+  ],
+  [
+   "Mandar para o topo",
+   "Move to the top",
+   "Mandar al principio"
+  ],
+  [
+   "Tocar agora",
+   "Play now",
+   "Reproducir ahora"
+  ],
+  [
+   "Tirar da fila (sem banir)",
+   "Remove from the queue (no ban)",
+   "Quitar de la cola (sin prohibir)"
+  ],
+  [
+   "Banir esta música",
+   "Ban this song",
+   "Prohibir esta canción"
+  ],
+  [
+   "Aprovar",
+   "Approve",
+   "Aprobar"
+  ],
+  [
+   "Recusar (sem banir)",
+   "Decline (no ban)",
+   "Rechazar (sin prohibir)"
+  ],
+  [
+   "Desbanir",
+   "Unban",
+   "Quitar la prohibición"
+  ],
+  [
+   "Instalar no FIFINE",
+   "Install on FIFINE",
+   "Instalar en FIFINE"
+  ],
+  [
+   "Controle o StreamBeats pelos botões do FIFINE.",
+   "Control StreamBeats with your FIFINE buttons.",
+   "Controla StreamBeats con los botones de tu FIFINE."
+  ],
+  [
+   "Play/Pausa",
+   "Play/Pause",
+   "Play/Pausa"
+  ],
+  [
+   "Voltar",
+   "Back",
+   "Atrás"
+  ],
+  [
+   "Banir",
+   "Ban",
+   "Prohibir"
+  ],
+  [
+   "Pedidos",
+   "Requests",
+   "Pedidos"
+  ],
+  [
+   "Vol +",
+   "Vol +",
+   "Vol +"
+  ],
+  [
+   "Vol -",
+   "Vol -",
+   "Vol -"
+  ],
+  [
+   "Earrape",
+   "Earrape",
+   "Earrape"
+  ],
+  [
+   "FIFINE (AmpliGame D6)",
+   "FIFINE (AmpliGame D6)",
+   "FIFINE (AmpliGame D6)"
+  ],
+  [
+   "Elgato e outros: atalhos",
+   "Elgato and others: shortcuts",
+   "Elgato y otros: accesos directos"
+  ],
+  [
+   "Feche o",
+   "Close",
+   "Cierra"
+  ],
+  [
+   "Na lista de ações do Control Deck, abra",
+   "In the Control Deck action list, open",
+   "En la lista de acciones de Control Deck, abre"
+  ],
+  [
+   "e arraste cada botão pra uma tecla.",
+   "and drag each button onto a key.",
+   "y arrastra cada botón a una tecla."
+  ],
+  [
+   "✅ Plugin instalado. Agora feche o Control Deck pelo ícone perto do relógio e abra de novo.",
+   "✅ Plugin installed. Now close Control Deck from the icon next to the clock and open it again.",
+   "✅ Plugin instalado. Ahora cierra Control Deck desde el ícono junto al reloj y ábrelo de nuevo."
+  ],
+  [
+   "⚠️ Não achei o programa da FIFINE (Control Deck) neste PC. Instale e abra ele uma vez, e depois clique aqui de novo.",
+   "⚠️ I couldn't find the FIFINE app (Control Deck) on this PC. Install it and open it once, then click here again.",
+   "⚠️ No encontré la app de FIFINE (Control Deck) en este PC. Instálala y ábrela una vez, y luego haz clic aquí de nuevo."
+  ],
+  [
+   "⚠️ Este é um app de teste (outra porta): o plugin não é instalado no Control Deck de verdade.",
+   "⚠️ This is a test app (another port): the plugin is not installed in the real Control Deck.",
+   "⚠️ Esta es una app de prueba (otro puerto): el plugin no se instala en el Control Deck real."
+  ],
+  [
+   "pelo ícone perto do relógio e abra de novo.",
+   "from the icon next to the clock and open it again.",
+   "desde el ícono junto al reloj y ábrelo de nuevo."
+  ],
+  [
+   "ligada",
+   "on",
+   "activada"
+  ],
+  [
+   "desligada",
+   "off",
+   "desactivada"
+  ],
+  [
+   "custo",
+   "cost",
+   "costo"
+  ],
+  [
+   "Remover da Twitch",
+   "Remove from Twitch",
+   "Quitar de Twitch"
+  ],
+  [
+   "Criar recompensas na Twitch",
+   "Create rewards on Twitch",
+   "Crear recompensas en Twitch"
+  ],
+  [
+   "✅ O app controla as recompensas: desligar aqui some na Twitch, e pedido que falha devolve os pontos.",
+   "✅ The app controls the rewards: turning one off here hides it on Twitch, and failed requests get their points back.",
+   "✅ La app controla las recompensas: al apagarla aquí desaparece en Twitch, y los pedidos que fallan devuelven los puntos."
+  ],
+  [
+   "⏳ Conectando aos resgates da Twitch...",
+   "⏳ Connecting to Twitch redemptions...",
+   "⏳ Conectando a los canjes de Twitch..."
+  ],
+  [
+   "✅ Conta do canal conectada. Escolha os custos e clique em \"Criar recompensas na Twitch\".",
+   "✅ Channel account connected. Pick the costs and click \"Create rewards on Twitch\".",
+   "✅ Cuenta del canal conectada. Elige los costos y haz clic en \"Crear recompensas en Twitch\"."
   ]
  ]
 }

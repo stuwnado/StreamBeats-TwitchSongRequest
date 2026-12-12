@@ -2,6 +2,17 @@
 
 O que mudou em cada versão, em poucas palavras.
 
+## v1.3.0 (2026-12-11)
+
+Painel com visual novo, overlay que volta sozinho no OBS e plugin pro FIFINE.
+
+- Overlay: se o OBS abrir antes do app, ou o app reiniciar, o overlay espera e aparece sozinho. Não precisa mais colar o link de novo a cada live (vale depois que o overlay abrir uma vez com esta versão e o app ligado).
+- Stream Deck da FIFINE (AmpliGame D6): botão novo "Instalar no FIFINE" em Configuração → Stream Deck. Depois feche o Control Deck pelo ícone perto do relógio, abra de novo e arraste os botões da categoria StreamBeats. São 8 botões com ícone próprio e não abrem nenhuma janela.
+- Visual "Palco": a capa da música pinta o fundo do player e as bordas, onda sonora no lugar da barra (clique nela pra ir pra aquele ponto da música), destaque pra próxima música da fila e mini player nas outras abas.
+- Tirar música da fila mostra "Desfazer" por 5 segundos. Enviar Pedido mostra "Buscando…" e "Na fila".
+- Os nomes do menu não somem mais com a janela estreita, e o Edge não oferece mais traduzir o painel.
+- Em inglês e espanhol, o cartão de pontos do canal agora aparece todo traduzido, e as frases novas aparecem traduzidas logo depois de atualizar.
+
 ## v1.2.0 (2026-11-30)
 
 Permissão por comando, !repeat, inglês e espanhol e um painel mais caprichado.

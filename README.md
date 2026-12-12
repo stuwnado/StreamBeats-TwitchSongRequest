@@ -46,7 +46,7 @@ Limite por pessoa, fila máxima, duração máxima, músicas banidas e voto pra 
 
 ## Stream Deck
 
-Um botão pra cada comando. Funciona com Fifine, Elgato e outros: é só arrastar o atalho pro botão.
+Um botão pra cada comando. No FIFINE (AmpliGame D6), um clique instala o plugin do StreamBeats. Na Elgato e outros, é só arrastar o atalho pro botão.
 
 <p align="center"><img src="docs/stream-deck.png" width="560" alt="Stream Deck com os botões do StreamBeats"></p>
 

@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- o app já se traduz sozinho (botão de idioma): o Edge não deve oferecer "Traduzir esta página" -->
+<meta name="google" content="notranslate">
 <title>StreamBeats - TwitchSongRequest</title>
 <link rel="icon" type="image/png" sizes="256x256" href="/icone.png">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -10,12 +12,19 @@
 <meta name="theme-color" content="#110e1a">
 <style>
   /* ============ tokens ============ */
+  /* a cor da capa que está tocando (o JS lê da imagem); registrada pra poder mudar devagar entre uma música e outra */
+  @property --capa1 { syntax: '<color>'; inherits: true; initial-value: #9147ff; }
   :root {
     color-scheme: dark;
-    --fundo: #0c0a13;
-    --lateral: #100d19;
-    --painel: #15121f;
-    --painel2: #1d1a29;
+    --fundo: #0b0910;
+    --lateral: #0f0c17;
+    --painel: #14111d;
+    --painel2: #1c1828;
+    /* "luz do palco": a cor da capa puxada pro roxo do app, pra nunca ficar uma cor suja */
+    --luz: color-mix(in oklab, var(--capa1) 70%, #9147ff);
+    --desligado: #645d72; /* trilho do interruptor desligado: 3,1:1 contra o topo */
+    --ease-icone: cubic-bezier(.2, 0, 0, 1);
+    transition: --capa1 900ms ease;
     --campo: rgba(8, 7, 14, .72);
     --borda: rgba(255, 255, 255, .07);
     --borda-forte: rgba(255, 255, 255, .12);
@@ -35,8 +44,8 @@
     --amarelo: #ffc53d;
     --amarelo-claro: #ffe08a;
     --amarelo-fundo: rgba(255, 197, 61, .10);
-    --raio: 16px;
-    --raio-p: 10px;
+    --raio: 18px;
+    --raio-p: 11px;
     --ease-out: cubic-bezier(.23, 1, .32, 1);
   }
 
@@ -45,9 +54,9 @@
   [hidden] { display: none !important; }
   html, body { margin: 0; color: var(--texto); font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   body {
+    /* o topo do app ganha a luz da capa que está tocando */
     background:
-      radial-gradient(1100px 620px at 18% -12%, rgba(145, 71, 255, .14), transparent 62%),
-      radial-gradient(900px 520px at 108% 8%, rgba(70, 100, 220, .08), transparent 60%),
+      radial-gradient(900px 500px at 70% -20%, color-mix(in oklab, var(--luz) 20%, transparent), transparent 65%),
       var(--fundo);
     background-attachment: fixed;
   }
@@ -82,21 +91,25 @@
   .marca img { width: 50px; height: 50px; margin-bottom: 4px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .5)); }
   .marca b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
   .marca small { color: var(--suave); font-size: 12px; }
-  .menu { display: flex; flex-direction: column; gap: 4px; }
-  .menu button { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; border: 1px solid transparent; background: none;
+  .menu { position: relative; display: flex; flex-direction: column; gap: 4px; }
+  /* o fundo roxo do item ativo desliza até o item novo (rápido: é coisa que se faz toda hora) */
+  .menu .ativo-fundo { position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 0; border-radius: 12px; pointer-events: none;
+    background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro)); box-shadow: 0 10px 24px -12px rgba(145, 71, 255, .9);
+    transition: transform 200ms var(--ease-out), height 200ms var(--ease-out); }
+  .menu .ativo-fundo.sem-animar { transition: none; }
+  .menu button { z-index: 1; position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; border: 1px solid transparent; background: none;
     color: var(--suave); font-weight: 600; cursor: pointer; text-align: left;
     transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out); }
   .menu button:hover { background: rgba(255, 255, 255, .05); color: var(--texto); }
-  .menu button:active { transform: scale(.98); }
-  .menu button.ativo { background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro)); color: #fff; border-color: rgba(200, 165, 255, .35);
-    box-shadow: 0 10px 24px -12px rgba(145, 71, 255, .9); }
+  .menu button:active { transform: scale(.96); }
+  .menu button.ativo, .menu button.ativo:hover { background: transparent; color: #fff; }
   .menu .bolinha { margin-left: auto; display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--amarelo); color: #1a1400; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
   .status-cartoes { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
   .status-cartao { --cor: var(--vermelho); display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 12px;
     border-radius: 12px; text-align: left; background: rgba(255, 255, 255, .03); border: 1px solid var(--borda); color: var(--texto); cursor: pointer;
     transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out); }
   .status-cartao:hover { background: rgba(255, 255, 255, .06); border-color: var(--borda-forte); }
-  .status-cartao:active { transform: scale(.98); }
+  .status-cartao:active { transform: scale(.96); }
   .status-cartao:disabled { cursor: progress; }
   .status-cartao[data-cor="verde"] { --cor: var(--verde); }
   .status-cartao[data-cor="amarelo"] { --cor: var(--amarelo); }
@@ -120,19 +133,20 @@
   .espaco { flex: 1; }
   main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; padding: 14px 20px; width: 100%; scroll-padding-top: 12px; }
   .aba { display: none; width: 100%; max-width: 1320px; }
-  .aba.ativa { display: block; padding-bottom: 6px; }
+  .aba.ativa { display: block; padding-bottom: 6px; animation: entraAba 150ms ease-out; } /* troca de aba: só um esmaecer curto */
+  @keyframes entraAba { from { opacity: 0; } }
   /* Reprodução ocupa a janela inteira: player em cima, a fila estica e rola por dentro, registro embaixo */
   #aba-reproducao.ativa { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding-bottom: 0; }
 
   /* ============ cartões ============ */
   .cartao, .bloco, details.sync {
     position: relative; border: 1px solid transparent; border-radius: var(--raio); min-width: 0;
-    background: linear-gradient(150deg, rgba(145, 71, 255, .16) 0%, rgba(26, 22, 38, .94) 34%, rgba(20, 18, 30, .96) 68%, rgba(70, 95, 210, .11) 100%);
-    box-shadow: 0 20px 44px -26px rgba(0, 0, 0, .85);
+    background: linear-gradient(160deg, rgba(30, 25, 44, .92), rgba(18, 15, 27, .96));
+    box-shadow: 0 24px 50px -30px rgba(0, 0, 0, .9);
   }
   .cartao::before, .bloco::before, details.sync::before {
     content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: linear-gradient(150deg, rgba(190, 150, 255, .55), rgba(145, 71, 255, .15) 38%, rgba(255, 255, 255, .05) 66%, rgba(120, 150, 255, .3));
+    background: linear-gradient(160deg, color-mix(in oklab, var(--luz) 45%, transparent), rgba(255, 255, 255, .05) 50%, rgba(255, 255, 255, .04));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   }
   .cartao { padding: 18px; }
@@ -168,14 +182,23 @@
 
   /* ============ topo: Spotify / tocando agora ============ */
   .hero { padding: 16px 18px; overflow: hidden; flex: none; }
+  /* "Palco": a própria capa, bem desfocada, vira a luz do cartão (sem capa, fica a luz roxa de sempre) */
   .hero-onda { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden; }
-  .hero-onda::before, .hero-onda::after { content: ""; position: absolute; border-radius: 50%; }
-  .hero-onda::before { width: 900px; height: 360px; right: -320px; top: -180px; background: radial-gradient(closest-side, rgba(145, 71, 255, .32), transparent 70%); transform: rotate(-12deg); }
-  .hero-onda::after { width: 700px; height: 260px; right: -120px; bottom: -190px; background: radial-gradient(closest-side, rgba(110, 60, 230, .26), transparent 70%); transform: rotate(8deg); }
+  .hero-onda::before { content: ""; position: absolute; inset: -40px; transform: scale(1.2);
+    background: var(--capa-img, radial-gradient(60% 90% at 85% 0%, rgba(145, 71, 255, .55), transparent 70%)) center / cover;
+    filter: blur(48px) saturate(1.3); opacity: .55; }
+  .hero-onda::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 9, 16, .35), rgba(11, 9, 16, .84) 70%); }
+  .hero-onda.troca::before { animation: luzTroca 700ms ease; }
+  @keyframes luzTroca { from { opacity: 0; } }
   .hero > *:not(.hero-onda) { position: relative; }
+  /* em cima da luz o cinza ficaria apagado: o texto secundário puxa um pouco do roxo e clareia */
+  .hero .sub, .hero .progresso { color: color-mix(in oklab, var(--suave) 70%, var(--roxo-claro)); }
   .hero-player { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; align-items: center; }
+  /* capa com contorno fino de 1px branco a 10% (fica bom em qualquer cor de capa) */
   .capa { width: 120px; height: 120px; border-radius: 14px; background: var(--painel2) center/cover; flex: none;
-    border: 1px solid rgba(185, 148, 255, .45); box-shadow: 0 0 20px rgba(145, 71, 255, .28), 0 12px 26px -12px rgba(0, 0, 0, .85); }
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 18px 40px -16px rgba(0, 0, 0, .9); outline: 1px solid rgba(255, 255, 255, .1); outline-offset: -1px;
+    transition: transform 300ms var(--ease-out); }
+  .pausado .capa { transform: scale(.97); }
   .capa.vazia { background: radial-gradient(120% 120% at 30% 20%, #2a2042, #17151f); position: relative; }
   .capa.vazia::after { content: ""; position: absolute; inset: 0; background: url("/icone.png") center/58% no-repeat; opacity: .6; }
   .capa.troca { animation: troca 380ms var(--ease-out); }
@@ -202,6 +225,16 @@
   .barra div { height: 100%; width: 0; background: var(--verde); border-radius: 99px; transition: width 1s linear; }
   .progresso { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--fraco); font-variant-numeric: tabular-nums; }
   .progresso .barra { flex: 1 1 auto; }
+  /* onda sonora no lugar da barra: a parte que já tocou fica verde; clique (ou setas) leva a música pra esse ponto.
+     O desenho é só o "jeito" de cada música (sorteado pelo nome dela), não o som de verdade. */
+  .onda { flex: 1 1 auto; min-width: 0; height: 28px; display: flex; align-items: center; gap: 2px; cursor: pointer; border-radius: 6px; }
+  .onda i { flex: 1; min-width: 2px; height: var(--h, 50%); border-radius: 2px; background: rgba(255, 255, 255, .28);
+    transition: background-color 200ms ease, transform 220ms var(--ease-out); }
+  .onda i.tocou { background: var(--verde); }
+  .onda.parada { cursor: default; }
+  .onda.parada i { transform: scaleY(.2); }
+  .pausado .onda i { transform: scaleY(.55); } /* pausou: a onda abaixa (mostra o estado) */
+  .onda:focus-visible { outline-offset: 3px; }
   .controles { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; }
   .controles > *, .controles-dir > * { flex-shrink: 0; }
   .controles-dir { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
@@ -210,12 +243,17 @@
   .icone { width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--texto);
     transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out), box-shadow 150ms ease; }
   .icone:hover { background: rgba(255, 255, 255, .08); }
-  .icone:active { transform: scale(.94); }
+  .icone:active { transform: scale(.96); }
   .icone.grande { width: 48px; height: 48px; background: var(--verde); color: #04140a; box-shadow: 0 0 0 4px rgba(30, 215, 96, .14), 0 0 24px rgba(30, 215, 96, .55); }
   .icone.grande:hover { background: #3fe079; box-shadow: 0 0 0 5px rgba(30, 215, 96, .18), 0 0 32px rgba(30, 215, 96, .7); }
   .icone.discreto { width: 34px; height: 34px; color: var(--fraco); }
   .icone.discreto:hover { color: var(--vermelho); background: var(--vermelho-fundo); }
   .icone:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+  /* play ↔ pause: os dois ícones ficam no lugar e trocam com escala + desfoque (sem piscar) */
+  .troca { display: grid; place-items: center; }
+  .troca > * { grid-area: 1 / 1; transition: opacity 200ms var(--ease-icone), transform 200ms var(--ease-icone), filter 200ms var(--ease-icone); }
+  .troca > .fora { opacity: 0; transform: scale(.25); filter: blur(4px); }
+  .troca > [data-p="play"] svg { translate: 1.5px 0; } /* triângulo: centralizado "de olho", não de régua */
   .controles-dir .volume { display: flex; align-items: center; gap: 8px; flex: 0 1 170px; min-width: 100px; color: var(--suave); cursor: pointer; }
   .volume .ic { flex-shrink: 0; }
   /* barra de volume do próprio app: trilho fino com a parte cheia em verde e a bolinha que cresce ao segurar */
@@ -237,7 +275,7 @@
     border-radius: var(--raio-p); cursor: pointer; font-weight: 600; text-decoration: none; color: var(--texto);
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out), box-shadow 150ms ease; }
   .botao:hover { background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .2); }
-  .botao:active { transform: scale(.97); }
+  .botao:active { transform: scale(.96); }
   .botao.roxo { background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro)); border-color: transparent; color: #fff; box-shadow: 0 0 18px rgba(145, 71, 255, .42); }
   .botao.roxo:hover { background: linear-gradient(135deg, #8338f2, #6c22e0); box-shadow: 0 0 24px rgba(145, 71, 255, .6); }
   .botao.verde { background: var(--verde); border-color: transparent; color: #04140a; box-shadow: 0 0 18px rgba(30, 215, 96, .32); }
@@ -265,8 +303,28 @@
   .fila li.marca-cima { border-top-color: var(--roxo); }
   .fila li.marca-baixo { border-bottom-color: var(--roxo); }
   .fila li.cancelada { opacity: .45; }
+  /* "Palco": a próxima música ganha um brilho na cor da capa que está tocando */
+  #fila li.proxima { background: linear-gradient(90deg, color-mix(in oklab, var(--luz) 14%, transparent), transparent 70%); }
+  #fila li.proxima:hover { background-color: rgba(255, 255, 255, .04); }
+  .proxima-txt { font-weight: 650; color: var(--roxo-claro); margin-right: 2px; }
+  /* tirar da fila: a linha vira um aviso com "Desfazer" e uma barrinha de 5 s; se ninguém clicar, ela sai */
+  .fila li.removida > :not(.desfazer) { opacity: 0; }
+  .fila li.removida::before { opacity: 0; }
+  .desfazer { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 14px; border-radius: inherit; overflow: hidden;
+    background: var(--painel2); box-shadow: inset 0 0 0 1px var(--borda-forte); animation: entraDesfazer 200ms ease; }
+  @keyframes entraDesfazer { from { opacity: 0; filter: blur(4px); } }
+  .desfazer > span { flex: 1; min-width: 0; color: var(--suave); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .desfazer > span b { color: var(--texto); font-weight: 600; }
+  .desfazer button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px 0 10px; border: 0; border-radius: 7px; cursor: pointer;
+    background: rgba(255, 255, 255, .08); color: var(--texto); font-weight: 600; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .desfazer button:hover { background: rgba(255, 255, 255, .14); }
+  .desfazer button:active { transform: scale(.96); }
+  .desfazer .tempo { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--roxo); transform-origin: left; animation: tempo 5s linear forwards; }
+  @keyframes tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  .fila li.saindo { opacity: 0; transition: opacity 180ms ease; }
   .fila .n { width: 18px; text-align: center; color: var(--suave); font-weight: 600; flex: none; font-size: 13px; font-variant-numeric: tabular-nums; }
   .fila img, .fila .semcapa { width: 46px; height: 46px; border-radius: 10px; flex: none; background: var(--painel2); object-fit: cover; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .8); }
+  .fila img { outline: 1px solid rgba(255, 255, 255, .1); outline-offset: -1px; } /* contorno fino nas capas */
   .fila .semcapa { display: grid; place-items: center; color: var(--fraco); background: linear-gradient(135deg, #262236, #1a1824); border: 1px solid var(--borda); }
   .fila .info { flex: 1; min-width: 0; }
   .fila .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 650; font-size: 14.5px; letter-spacing: -.005em; }
@@ -281,8 +339,11 @@
   .fila li:hover .acoes, .acoes:focus-within { opacity: 1; }
   .acoes button { background: none; border: none; color: var(--suave); cursor: pointer; padding: 7px; border-radius: 9px; display: grid; place-items: center;
     transition: background-color 120ms ease, color 120ms ease, transform 140ms var(--ease-out); }
+  /* área de clique de 40px de altura sem invadir o botão do lado */
+  .acoes button { position: relative; }
+  .acoes button::after { content: ""; position: absolute; inset: -4px -1px; }
   .acoes button:hover { color: var(--texto); background: rgba(255, 255, 255, .08); }
-  .acoes button:active { transform: scale(.92); }
+  .acoes button:active { transform: scale(.96); }
   .acoes button.vermelho:hover { color: var(--vermelho); background: var(--vermelho-fundo); }
   .acoes button.verdinho:hover { color: var(--verde); background: var(--verde-fundo); }
   .acoes .sep { width: 1px; background: var(--borda-forte); margin: 8px 4px; }
@@ -292,6 +353,16 @@
   .campo-icone .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--fraco); pointer-events: none; }
   .campo-icone input { padding-left: 38px !important; }
   .teste .botao { padding: 8px 16px; font-size: 14px; }
+  /* Enviar Pedido mostra o andamento: Buscando… → Na fila (os textos trocam com um leve desfoque) */
+  .botao.enviar { overflow: hidden; }
+  .botao.enviar .estados { display: grid; }
+  .botao.enviar .estados > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: opacity 200ms ease, transform 240ms var(--ease-out), filter 200ms ease; }
+  .botao.enviar .estados > span:not(.atual) { opacity: 0; transform: translateY(6px) scale(.96); filter: blur(4px); }
+  .botao.enviar .estados > span.sai { transform: translateY(-6px) scale(.96); }
+  .botao.enviar.ok { background: var(--verde); color: #04140a; box-shadow: none; }
+  .gira { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: gira 650ms linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
   .pendentes-cartao { padding: 0; overflow: hidden; flex: 0 1 auto; max-height: 42%; min-height: 0; display: flex; flex-direction: column; }
   .pendentes-cartao > .fila { min-height: 0; }
   .pendentes-cartao > h2 { flex: none; font-size: 16px; padding: 12px 18px 8px; margin: 0; }
@@ -339,12 +410,12 @@
      cantos redondos, roxa quando marcada, o check "cresce" do centro e a caixa afunda um pouco no clique */
   .check input, table.perm input {
     appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 1px 0 0; cursor: pointer; vertical-align: middle;
-    border-radius: 6px; border: 1.5px solid rgba(255, 255, 255, .22); background-color: rgba(8, 7, 14, .55);
+    border-radius: 6px; border: 1.5px solid rgba(255, 255, 255, .34); background-color: rgba(8, 7, 14, .55); /* borda com 3:1 de contraste */
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: center; background-size: 0 0;
     transition: background-color 160ms var(--ease-out), border-color 160ms ease, box-shadow 160ms ease, background-size 200ms var(--ease-out), transform 140ms var(--ease-out); }
   .check input:hover, table.perm input:hover { border-color: rgba(185, 148, 255, .6); background-color: rgba(145, 71, 255, .1); }
-  .check input:active, table.perm input:active { transform: scale(.88); }
+  .check input:active, table.perm input:active { transform: scale(.96); }
   .check input:checked, table.perm input:checked {
     background-color: var(--roxo); border-color: rgba(205, 175, 255, .55); background-size: 13px 13px;
     box-shadow: 0 0 0 3px rgba(145, 71, 255, .16), 0 4px 12px -4px rgba(145, 71, 255, .85); }
@@ -414,6 +485,8 @@
   .lista-deck { list-style: none; margin: 12px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
   .lista-deck li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .03); border: 1px solid var(--borda); }
   .lista-deck li .ic { color: var(--roxo-claro); }
+  .deck-sub { margin: 18px 0 4px; font-size: 13px; }
+  .deck-sub:first-of-type { margin-top: 10px; }
   .lista-deck li span { flex: 1; font-weight: 500; font-size: 13px; }
 
   /* registro / histórico: barra discreta no rodapé, fechada por padrão */
@@ -437,21 +510,43 @@
   .idioma select { width: auto; padding: 6px 30px 6px 32px; font-size: 13px; font-weight: 600; background-position: right 8px center; background-size: 14px 14px; }
   .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--texto); user-select: none; white-space: nowrap; flex: none; }
   .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .switch b { width: 44px; height: 24px; border-radius: 99px; background: #3a2630; position: relative; flex: none; transition: background-color 200ms ease; }
-  .switch b::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); transition: transform 220ms var(--ease-out); }
+  .switch b { width: 44px; height: 24px; border-radius: 99px; background: var(--desligado); position: relative; flex: none; transition: background-color 200ms ease; }
+  .switch b::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+    transition: transform 220ms var(--ease-out), width 160ms var(--ease-out); }
+  .switch:active b::after { width: 22px; } /* a bolinha "estica" quando aperta (sente o clique) */
   .switch input:checked + b { background: var(--roxo); }
   .switch input:checked + b::after { transform: translateX(20px); }
+  .switch:active input:checked + b::after { transform: translateX(16px); }
   .switch input:focus-visible + b { outline: 2px solid var(--roxo-claro); outline-offset: 2px; }
   .switch.pequeno { font-size: 12.5px; font-weight: 500; color: var(--suave); }
   .switch.pequeno b { width: 34px; height: 20px; }
   .switch.pequeno b::after { width: 14px; height: 14px; }
   .switch.pequeno input:checked + b::after { transform: translateX(14px); }
+  .switch.pequeno:active b::after { width: 17px; }
+  .switch.pequeno:active input:checked + b::after { transform: translateX(11px); }
+
+  /* mini player ("ilha"): fora da Reprodução, fica embaixo no meio do conteúdo, com pular e tocar/pausar sempre visíveis */
+  .ilha { position: fixed; left: calc(208px + (100vw - 208px) / 2); bottom: 16px; z-index: 8; display: flex; align-items: center; gap: 8px; padding: 6px;
+    border-radius: 99px; background: #17131f; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 18px 40px -14px rgba(0, 0, 0, .9); /* fundo sólido: o texto de trás não aparece */
+    translate: -50% 0; animation: entraIlha 300ms var(--ease-out); }
+  body[data-aba="reproducao"] .ilha { display: none; }
+  @keyframes entraIlha { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+  /* capa de 34px dentro de 46px de altura: raio 23 = 17 + 6 de respiro (cantos encaixados) */
+  .ilha-capa { width: 34px; height: 34px; border-radius: 50%; flex: none; background: var(--painel2) center/cover; outline: 1px solid rgba(255, 255, 255, .1); outline-offset: -1px; }
+  .ilha-tx { min-width: 0; width: 170px; line-height: 1.25; }
+  .ilha-tx b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ilha-tx small { display: block; color: var(--suave); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ilha .icone { width: 34px; height: 34px; }
+  .ilha .icone.grande { box-shadow: none; }
+  /* com o mini player na tela: o fim da página e o aviso sobem pra não ficarem escondidos atrás dele */
+  body.com-ilha:not([data-aba="reproducao"]) main { padding-bottom: 76px; }
+  body.com-ilha:not([data-aba="reproducao"]) .toast { bottom: 76px; }
 
   /* avisos */
   .toast { position: fixed; right: 18px; bottom: 18px; max-width: 420px; background: #221f2d; border: 1px solid var(--borda-forte); padding: 11px 16px; border-radius: 12px; box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .8);
-    opacity: 0; transform: translateY(8px) scale(.98); transition: opacity 180ms ease, transform 200ms var(--ease-out); pointer-events: none; z-index: 30; }
-  /* entra com calma, sai rápido */
-  .toast.mostrar { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out), transform 300ms var(--ease-out); }
+    opacity: 0; transform: translateY(10px); filter: blur(4px); transition: opacity 180ms ease, transform 200ms var(--ease-out), filter 180ms ease; pointer-events: none; z-index: 30; }
+  /* entra de baixo com calma (e um leve desfoque), sai pelo mesmo caminho e mais rápido */
+  .toast.mostrar { opacity: 1; transform: none; filter: none; transition: opacity 400ms ease, transform 400ms ease, filter 400ms ease; }
   #foraDoAr { position: fixed; inset: 0; z-index: 20; background: rgba(8, 7, 12, .94); backdrop-filter: blur(6px); display: grid; place-items: center; text-align: center; padding: 24px; }
   #foraDoAr h2 { font-size: 22px; margin: 14px 0 8px; display: block; }
   #foraDoAr p { color: var(--suave); margin: 0; line-height: 1.6; }
@@ -509,20 +604,19 @@
   .ajuda-icones li .ic { margin-top: 2px; color: var(--roxo-claro); }
   .notas { white-space: pre-wrap; background: rgba(255, 255, 255, .03); border: 1px solid var(--borda); border-radius: 8px; padding: 9px 11px; font-size: 12px; color: #d6d4e0; max-height: 140px; overflow: auto; }
 
-  /* ============ janela estreita: o menu vira uma barra de ícones ============ */
+  /* ============ janela estreita: o menu fica mais fino, mas os nomes continuam aparecendo ============ */
   @media (max-width: 760px) {
-    .app { grid-template-columns: 68px minmax(0, 1fr); }
-    .lateral { padding: 16px 10px; gap: 16px; align-items: center; }
-    .marca b, .marca small, .menu .rotulo, .status-cartao small, .status-cartao b { display: none; }
-    .marca img { width: 40px; height: 40px; margin: 0; }
-    .menu button { justify-content: center; padding: 12px; }
-    .menu .bolinha { position: absolute; top: 4px; right: 2px; margin: 0; }
-    .status-cartao { padding: 8px 6px; justify-content: center; gap: 6px; }
-    .st-logo { width: 24px; height: 24px; }
+    .app { grid-template-columns: 172px minmax(0, 1fr); }
+    .lateral { padding: 16px 8px 12px; gap: 16px; }
+    .marca img { width: 40px; height: 40px; }
+    .menu button { gap: 10px; padding: 10px; }
+    .status-cartao { padding: 8px 10px; gap: 6px; }
+    .st-logo { display: none; }
     .barra-topo { padding: 12px 14px; gap: 10px; }
     main { padding: 12px 14px; }
     .hero { padding: 14px; }
     .capa { width: 96px; height: 96px; }
+    .ilha { left: calc(172px + (100vw - 172px) / 2); }
   }
   @media (max-width: 720px) {
     .barra-topo { flex-wrap: nowrap; }
@@ -531,10 +625,16 @@
   }
   @media (max-width: 560px) { #abertosTxt { display: none; } }
 
-  /* quem pede menos movimento no Windows */
+  /* quem pede menos movimento no Windows: nada desliza, cresce ou gira; ficam só os esmaecimentos (ajudam a entender o que mudou) */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+    *, *::before, *::after { animation-name: esmaecer !important; animation-iteration-count: 1 !important; }
+    .troca > *, .botao.enviar .estados > span, .toast, .capa, .onda i, .menu button, .icone, .botao, .acoes button, .status-cartao,
+    .check input, table.perm input, .desfazer button { transform: none !important; }
+    .menu .ativo-fundo, .switch b::after { transition: none !important; }
+    .gira { animation: none !important; }
+    .desfazer .tempo { animation: tempo 5s linear forwards !important; } /* a contagem do Desfazer é informação, não enfeite */
   }
+  @keyframes esmaecer { from { opacity: 0; } }
 </style>
 </head>
 <body>
@@ -543,6 +643,7 @@
   <aside class="lateral">
     <div class="marca"><img src="/icone.png" alt="" width="50" height="50"><b>StreamBeats</b><small>Twitch Song Request</small></div>
     <nav class="menu">
+      <span class="ativo-fundo sem-animar" aria-hidden="true"></span>
       <button data-aba="reproducao" class="ativo" title="Reprodução"><i class="ic" data-ic="play"></i><span class="rotulo">Reprodução</span><span class="bolinha" id="bolPend" hidden></span></button>
       <button data-aba="moderacao" title="Moderação"><i class="ic" data-ic="escudo"></i><span class="rotulo">Moderação</span></button>
       <button data-aba="config" title="Configuração"><i class="ic" data-ic="engrenagem"></i><span class="rotulo">Configuração</span><span class="bolinha" id="bolSync" hidden>!</span></button>
@@ -587,10 +688,10 @@
             <div class="info">
               <div class="titulo" id="tNome">Nada tocando</div>
               <div class="linha-artista"><span class="explicita" id="tExplicita" title="Marcada como explícita no Spotify" hidden>E</span><span class="sub" id="tArtista"></span><span class="chips" id="tChips"></span></div>
-              <div class="progresso"><span id="tAgora">0:00</span><div class="barra"><div id="tBarra"></div></div><span id="tTotal">0:00</span></div>
+              <div class="progresso"><span id="tAgora">0:00</span><div class="onda parada" id="onda" role="slider" tabindex="0" aria-label="Posição da música" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><span id="tTotal">0:00</span></div>
               <div class="controles">
                 <button class="icone" id="btVoltar" title="Voltar (1º clique: começo da música · 2º clique: música anterior)"><i class="ic" data-ic="voltar"></i></button>
-                <button class="icone grande" id="btPlay" title="Tocar / pausar"><i class="ic g" data-ic="play"></i></button>
+                <button class="icone grande" id="btPlay" title="Tocar / pausar"><span class="troca"><i class="ic g" data-ic="play" data-p="play"></i><i class="ic g fora" data-ic="pausa" data-p="pausa"></i></span></button>
                 <button class="icone" id="btPular" title="Pular música"><i class="ic" data-ic="pular"></i></button>
                 <div class="controles-dir">
                   <label class="volume" id="volumeBox" title="Volume do Spotify"><i class="ic" data-ic="volume"></i><input type="range" id="volume" min="0" max="100" value="50"></label>
@@ -613,7 +714,11 @@
               <ul class="fila" id="fila"></ul>
               <form id="formTeste" class="teste">
                 <label class="campo-icone"><i class="ic" data-ic="music"></i><input type="text" id="teste" placeholder="Dynamite - BTS"></label>
-                <button class="botao roxo" type="submit">Enviar Pedido<i class="ic p" data-ic="play"></i></button>
+                <button class="botao roxo enviar" id="btEnviar" type="submit"><span class="estados">
+                  <span class="atual" data-e="normal">Enviar Pedido<i class="ic p" data-ic="play"></i></span>
+                  <span data-e="busca" aria-hidden="true"><i class="gira"></i>Buscando…</span>
+                  <span data-e="ok" aria-hidden="true"><i class="ic p" data-ic="check"></i>Na fila</span>
+                </span></button>
               </form>
             </div>
         </div>
@@ -820,12 +925,20 @@
             <summary class="bloco-titulo"><i class="ic" data-ic="deck"></i>Stream Deck<i class="ic seta" data-ic="seta"></i></summary>
             <div class="corpo">
               <p class="dica" style="margin-top:0">Controle o StreamBeats pelos botões do seu Stream Deck (Fifine D6/AmpliGame, Elgato e outros) ou por atalhos do Windows.</p>
+              <p class="deck-sub"><b>FIFINE (AmpliGame D6)</b></p>
+              <ol class="passos">
+                <li>Clique em <b>Instalar no FIFINE</b>.</li>
+                <li>Feche o <b>Control Deck</b> pelo ícone perto do relógio e abra de novo.</li>
+                <li>Na lista de ações do Control Deck, abra <b>StreamBeats</b> e arraste cada botão pra uma tecla.</li>
+              </ol>
+              <div class="linha"><button class="botao roxo" type="button" id="instalarFifine"><i class="ic p" data-ic="download"></i>Instalar no FIFINE</button></div>
+              <p class="deck-sub"><b>Elgato e outros: atalhos</b></p>
               <ol class="passos">
                 <li>Clique em <b>Criar atalhos</b>. Abre uma pasta com um atalho pra cada comando.</li>
                 <li>No programa do Stream Deck, <b>arraste cada atalho pra um botão</b> (ou use a ação de abrir programa/arquivo e escolha o atalho).</li>
                 <li>Pronto: apertar o botão manda o comando pro StreamBeats, sem abrir janela.</li>
               </ol>
-              <div class="linha"><button class="botao roxo" type="button" id="criarAtalhos"><i class="ic p" data-ic="pasta"></i>Criar atalhos</button></div>
+              <div class="linha"><button class="botao" type="button" id="criarAtalhos"><i class="ic p" data-ic="pasta"></i>Criar atalhos</button></div>
               <ul class="lista-deck" id="listaDeck"></ul>
               <small class="dica">Não funcionou no Stream Deck? Clique em <b>Testar</b>: se funcionar aqui, o problema está no programa do Stream Deck (use a ação de abrir arquivo e escolha o atalho). O "Pular música" daqui respeita a fila de pedidos; as teclas de mídia comuns pulam pra próxima da playlist do Spotify.</small>
             </div>
@@ -910,6 +1023,13 @@
         </div>
       </section>
     </main>
+    <!-- mini player: aparece nas outras abas pra não precisar voltar na Reprodução -->
+    <div class="ilha" id="ilha" role="region" aria-label="Tocando agora" hidden>
+      <span class="ilha-capa" id="ilhaCapa" aria-hidden="true"></span>
+      <span class="ilha-tx"><b id="ilhaNome"></b><small id="ilhaArtista"></small></span>
+      <button class="icone" id="ilhaPular" type="button" title="Pular música"><i class="ic p" data-ic="pular"></i></button>
+      <button class="icone grande" id="ilhaPlay" type="button" title="Tocar / pausar"><span class="troca"><i class="ic p" data-ic="play" data-p="play"></i><i class="ic p fora" data-ic="pausa" data-p="pausa"></i></span></button>
+    </div>
   </div>
 </div>
 <div class="modal-fundo" id="novidades" hidden>
@@ -919,7 +1039,7 @@
     <div class="modal-acoes"><button class="botao roxo" id="novOk" type="button">Entendi</button></div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="foraDoAr" hidden>
   <div>
     <img src="/icone.png" alt="" width="96" height="96" onerror="this.remove()">
@@ -1052,13 +1172,30 @@ const NOMES_ABAS = { reproducao: 'Reprodução', moderacao: 'Moderação', confi
 function irPara(aba) {
   aba = ABAS_ANTIGAS[aba] || aba; // nomes antigos
   $('#tituloAba').textContent = NOMES_ABAS[aba] || '';
-  $$('.menu button').forEach((b) => b.classList.toggle('ativo', b.dataset.aba === aba));
+  $$('.menu button').forEach((b) => {
+    b.classList.toggle('ativo', b.dataset.aba === aba);
+    if (b.dataset.aba === aba) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   $$('.aba').forEach((s) => s.classList.toggle('ativa', s.id === 'aba-' + aba));
+  document.body.dataset.aba = aba;
+  moverFundoMenu();
   $('main').scrollTop = 0;
   if (aba === 'config') setTimeout(() => montarMinis($('#overlayDireita').checked), 0);
 }
 function irParaSincronizacao() { irPara('config'); $('#sync').open = true; }
 $$('[data-aba]').forEach((b) => b.onclick = () => irPara(b.dataset.aba));
+// o fundo roxo do menu vai até o item ativo (na primeira vez, sem animar)
+function moverFundoMenu() {
+  const f = $('.menu .ativo-fundo'), b = $('.menu button.ativo');
+  if (!f || !b) return;
+  f.style.transform = `translateY(${b.offsetTop}px)`;
+  f.style.height = b.offsetHeight + 'px';
+  if (f.classList.contains('sem-animar')) requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('sem-animar')));
+}
+addEventListener('resize', moverFundoMenu);
+document.body.dataset.aba = 'reproducao';
+$('.menu button[data-aba="reproducao"]').setAttribute('aria-current', 'page');
+moverFundoMenu();
 
 async function copiar(texto) {
   try { await navigator.clipboard.writeText(texto); toast('Copiado!'); } catch { toast('Selecione e copie com Ctrl+C'); }
@@ -1120,7 +1257,7 @@ function traduzirNo(no) {
     if (tr !== atual) no.nodeValue = tr;
     return;
   }
-  if (no.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(no.tagName) || no.closest('[translate="no"]')) return;
+  if (no.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(no.tagName) || no.closest('[data-sem-traducao]')) return;
   for (const a of ATRIBUTOS_TRADUZIDOS) {
     const v = no.getAttribute(a);
     if (v) { const tr = traduzir(v); if (tr !== v) no.setAttribute(a, tr); }
@@ -1276,6 +1413,7 @@ $('#criarPlaylist').onclick = async () => {
 $('#overlayDireita').onchange = () => desenharOverlayLinks();
 $('#btAtualizacao').onclick = () => { irPara('config'); $('#secAtualizacoes').open = true; $('#secAtualizacoes').scrollIntoView({ block: 'nearest' }); };
 $('#criarAtalhos').onclick = () => { toast('Criando os atalhos...'); acao('criar-atalhos'); };
+$('#instalarFifine').onclick = () => { acao('instalar-fifine'); };
 $('#listaDeck').onclick = (e) => {
   const b = e.target.closest('[data-deck]');
   if (!b) return;
@@ -1322,8 +1460,8 @@ document.addEventListener('change', (e) => {
 });
 
 // ------------------------------------------------ player
-$('#btPlay').onclick = () => acao('tocar-pausar');
-$('#btPular').onclick = () => acao('pular');
+$('#btPlay').onclick = $('#ilhaPlay').onclick = () => acao('tocar-pausar');
+$('#btPular').onclick = $('#ilhaPular').onclick = () => acao('pular');
 $('#btVoltar').onclick = () => acao('voltar');
 $('#btBanir').onclick = () => {
   if (!est || !est.tocandoAgora) return;
@@ -1346,11 +1484,29 @@ $('#desligar').onclick = async () => {
   document.body.innerHTML = '<div style="padding:60px;text-align:center;font-size:18px">StreamBeats desligado. Pode fechar esta janela.</div>';
   clearInterval(laco);
 };
+function estadoEnviar(qual) {
+  $$('#btEnviar .estados > span').forEach((s) => {
+    const era = s.classList.contains('atual');
+    s.classList.toggle('atual', s.dataset.e === qual);
+    s.classList.toggle('sai', era && s.dataset.e !== qual);
+    s.setAttribute('aria-hidden', s.dataset.e !== qual);
+  });
+  $('#btEnviar').classList.toggle('ok', qual === 'ok');
+}
 $('#formTeste').onsubmit = async (e) => {
   e.preventDefault();
-  const t = $('#teste').value.trim(); if (!t) return;
-  await api('/api/teste', { texto: t }); $('#teste').value = ''; toast('Pedido enviado, veja o Histórico.');
-  setTimeout(atualizar, 1200);
+  const bt = $('#btEnviar');
+  const t = $('#teste').value.trim(); if (!t || bt.getAttribute('aria-busy') === 'true') return;
+  bt.setAttribute('aria-busy', 'true'); estadoEnviar('busca');
+  try {
+    const d = await api('/api/teste', { texto: t });
+    if (d && d.ok === false) { estadoEnviar('normal'); return; }
+    $('#teste').value = ''; estadoEnviar('ok'); toast('Pedido enviado, veja o Histórico.');
+    setTimeout(atualizar, 1200);
+    await new Promise((r) => setTimeout(r, 1600));
+    estadoEnviar('normal');
+  } catch (err) { estadoEnviar('normal'); throw err; }
+  finally { bt.removeAttribute('aria-busy'); }
 };
 $('#regBox').addEventListener('toggle', () => {
   const aberto = $('#regBox').open;
@@ -1385,16 +1541,47 @@ function itemFila(p, i, tipo) {
       <button class="vermelho" data-a="banir" title="Banir esta música">${ic('ban', 'p')}</button>`;
   }
   const estado = p.pular ? '<span class="chip pula">vai ser pulada</span>' : p.enviado ? `<span class="chip enviado">${ic('seguir', 'p')}a seguir no Spotify</span>` : '';
-  return `<li data-id="${p.id}" data-idx="${i}" ${fixo ? '' : 'draggable="true"'} class="${p.pular ? 'cancelada' : ''}">
+  // "Palco": a primeira da fila é a próxima a tocar e ganha destaque
+  const proxima = tipo === 'fila' && i === 0 && !p.pular;
+  const saindo = tipo === 'fila' && removendo.get(p.id);
+  const classes = [p.pular && 'cancelada', proxima && 'proxima', saindo && 'removida'].filter(Boolean).join(' ');
+  // tirar da fila espera 5 s com "Desfazer"; a barrinha de tempo continua de onde estava mesmo se a lista for redesenhada
+  const desfazer = saindo ? `<div class="desfazer"><span><b>${esc(p.titulo)}</b> saiu da fila</span>
+      <button type="button" data-a="desfazer">${ic('desfazer', 'p')}Desfazer</button>
+      <i class="tempo" aria-hidden="true" style="animation-delay:${saindo.inicio - Date.now()}ms"></i></div>` : '';
+  return `<li data-id="${p.id}" data-idx="${i}" ${fixo || saindo ? '' : 'draggable="true"'} class="${classes}">
     <span class="n">${tipo === 'fila' ? i + 1 : '•'}</span>
     ${p.imagem ? `<img src="${esc(p.imagem)}" alt="">` : `<span class="semcapa">${ic('music')}</span>`}
     <div class="info"><div class="t t-linha">${p.explicita ? CHIP_EXPLICITA : ''}<span class="t-nome" title="${esc(p.titulo)}">${esc(p.titulo)}</span></div>
-      <div class="q">pedida por ${esc(p.pedidoPor)} ${estado}${chipsDe(p, false)}</div></div>
-    <div class="acoes">${acoes}</div></li>`;
+      <div class="q">${proxima && !p.enviado ? '<b class="proxima-txt">Próxima</b>' : ''}pedida por ${esc(p.pedidoPor)} ${estado}${chipsDe(p, false)}</div></div>
+    <div class="acoes">${acoes}</div>${desfazer}</li>`;
+}
+// pedidos que estão saindo da fila (esperando os 5 s do "Desfazer")
+const removendo = new Map();
+function tirarComDesfazer(id) {
+  const timer = setTimeout(() => {
+    const li = $(`#fila li[data-id="${id}"]`);
+    if (li) li.classList.add('saindo');
+    setTimeout(() => { removendo.delete(id); acao('remover', { id }); }, 200);
+  }, 5000);
+  removendo.set(id, { inicio: Date.now(), timer });
+  desenhar();
+  const bt = $(`#fila li[data-id="${id}"] [data-a="desfazer"]`);
+  if (bt) bt.focus({ preventScroll: true }); // o foco vai pro Desfazer: quem usa teclado não se perde
+}
+function desfazerRemocao(id) {
+  const r = removendo.get(id); if (!r) return;
+  clearTimeout(r.timer); removendo.delete(id);
+  desenhar();
+  const bt = $(`#fila li[data-id="${id}"] [data-a="remover"]`);
+  if (bt) bt.focus({ preventScroll: true });
 }
 function cliqueNaLista(e) {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const id = Number(b.closest('li').dataset.id);
+  const naFila = !!b.closest('#fila');
+  if (naFila && b.dataset.a === 'remover') return tirarComDesfazer(id);
+  if (b.dataset.a === 'desfazer') return desfazerRemocao(id);
   if (b.dataset.a === 'banir') {
     const p = [...est.pedidos, ...est.pendentes].find((x) => x.id === id);
     if (p && !confirm(`Banir "${p.titulo}"? Ninguém vai conseguir pedir essa de novo.`)) return;
@@ -1592,13 +1779,28 @@ function desenhar() {
   else { capa.classList.add('vazia'); capa.style.backgroundImage = ''; }
   const uriCapa = t ? t.uri : null;
   if (uriCapa !== desenhar.uriCapa) {
-    // a música trocou: a capa entra suave (acontece poucas vezes, então vale animar)
-    if (desenhar.uriCapa !== undefined) { capa.classList.remove('troca'); void capa.offsetWidth; capa.classList.add('troca'); }
+    // a música trocou: a capa e a luz do palco entram suave (acontece poucas vezes, então vale animar)
+    const luz = $('.hero-onda');
+    if (desenhar.uriCapa !== undefined) {
+      capa.classList.remove('troca'); luz.classList.remove('troca'); void capa.offsetWidth; capa.classList.add('troca'); luz.classList.add('troca');
+    }
     desenhar.uriCapa = uriCapa;
+    if (t && t.imagem) $('#hero').style.setProperty('--capa-img', `url("${t.imagem}")`); else $('#hero').style.removeProperty('--capa-img');
+    $('#ilhaCapa').style.backgroundImage = t && t.imagem ? `url("${t.imagem}")` : '';
+    pintarLuz(t && t.imagem);
+    montarOnda(uriCapa);
   }
   const tocando = !!(e.player && e.player.tocando);
-  if (mudou('play', tocando)) $('#btPlay').innerHTML = ic(tocando ? 'pausa' : 'play', 'g');
-  ['#btPlay', '#btPular', '#btVoltar'].forEach((s) => $(s).disabled = !conectado);
+  if (mudou('play', tocando)) {
+    $$('.troca [data-p]').forEach((i) => i.classList.toggle('fora', (i.dataset.p === 'pausa') !== tocando));
+    $('#ilhaPlay').title = $('#btPlay').title;
+  }
+  document.body.classList.toggle('pausado', !!t && !tocando);
+  ['#btPlay', '#btPular', '#btVoltar', '#ilhaPlay', '#ilhaPular'].forEach((s) => $(s).disabled = !conectado);
+  // mini player das outras abas: só quando tem música
+  $('#ilha').hidden = !t;
+  document.body.classList.toggle('com-ilha', !!t);
+  if (t) { $('#ilhaNome').textContent = t.nome || t.titulo; $('#ilhaArtista').textContent = t.artistas || ''; $('#ilhaNome').title = $('#ilhaNome').textContent; }
   $('#btBanir').disabled = !conectado || !t;
   $('#volumeBox').style.display = conectado && e.spotify.suportaVolume ? '' : 'none';
   if (Date.now() - mexendoVolume > 3000 && e.spotify.volume != null) { $('#volume').value = e.spotify.volume; pintarVolume(); }
@@ -1619,7 +1821,7 @@ function desenhar() {
   // fila
   const ativos = e.pedidos.filter((p) => !p.pular).length;
   $('#qtd').textContent = ativos ? `(${ativos})` : '';
-  if (arrastandoId == null && mudou('fila', [e.pedidos, c.comandos.pedir[0]])) {
+  if (arrastandoId == null && mudou('fila', [e.pedidos, c.comandos.pedir[0], [...removendo.keys()]])) {
     $('#fila').innerHTML = e.pedidos.length
       ? e.pedidos.map((p, i) => itemFila(p, i, 'fila')).join('')
       : `<li class="vazio" style="background:none;display:block">Nenhum pedido na fila ainda.<br>Peça no chat com <code>${esc(c.comandos.pedir[0])} [música] - [artista]</code></li>`;
@@ -1665,6 +1867,7 @@ function desenhar() {
     $('#listaDeck').innerHTML = e.deck.comandos.map((d) => `<li>${ic(d.icone)}<span>${esc(d.nome)}</span>
       <button class="botao pequeno" type="button" data-deck="${esc(d.id)}" title="Abre o atalho deste comando, igual ao Stream Deck faz">Testar</button></li>`).join('');
     $('#criarAtalhos').disabled = !e.deck.windows;
+    $('#instalarFifine').disabled = !e.deck.windows;
   }
 
   desenharLives(e);
@@ -1702,14 +1905,98 @@ function desenhar() {
   }
 }
 
+// ------------------------------------------------ "Palco": luz da capa e onda sonora
+// a cor mais viva da capa vira a luz do painel (lida numa miniatura 16x16; se não der, fica o roxo do app)
+function pintarLuz(url) {
+  const raiz = document.documentElement;
+  if (!url) { raiz.style.setProperty('--capa1', '#9147ff'); return; }
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 16;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(img, 0, 0, 16, 16);
+      const d = x.getImageData(0, 0, 16, 16).data;
+      let r = 0, g = 0, b = 0, w = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+        const peso = 0.04 + (mx ? (mx - mn) / mx : 0) ** 2 * (mx / 255); // cores vivas e claras pesam mais
+        r += d[i] * peso; g += d[i + 1] * peso; b += d[i + 2] * peso; w += peso;
+      }
+      raiz.style.setProperty('--capa1', `rgb(${Math.round(r / w)}, ${Math.round(g / w)}, ${Math.round(b / w)})`);
+    } catch { raiz.style.setProperty('--capa1', '#9147ff'); }
+  };
+  img.onerror = () => raiz.style.setProperty('--capa1', '#9147ff');
+  img.src = url;
+}
+// o "jeito" da onda é sorteado pelo nome da música: cada música tem o seu, e é sempre o mesmo
+const BARRAS_ONDA = 56;
+function montarOnda(semente) {
+  let h = 2166136261;
+  for (const ch of String(semente || 'streambeats')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h = h || 1;
+  const sorteio = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) % 1000 / 1000; };
+  let html = '';
+  for (let i = 0; i < BARRAS_ONDA; i++) {
+    const forma = 0.55 + 0.45 * Math.sin(Math.PI * i / (BARRAS_ONDA - 1)); // mais alta no meio
+    html += `<i style="--h:${Math.round(18 + 82 * forma * (0.35 + 0.65 * sorteio()))}%"></i>`;
+  }
+  $('#onda').innerHTML = html;
+  pintarOnda.ate = -1;
+}
+function pintarOnda(fracao) {
+  const ate = Math.round(fracao * BARRAS_ONDA);
+  if (ate === pintarOnda.ate) return;
+  pintarOnda.ate = ate;
+  [...$('#onda').children].forEach((b, i) => b.classList.toggle('tocou', i < ate));
+}
+function posicaoAgora() {
+  const p = est && est.player;
+  if (!p || !p.duracao) return null;
+  return Math.min(p.duracao, p.progresso + (p.tocando ? Date.now() - p.quando : 0));
+}
 function animarBarra() {
   const p = est && est.player;
-  if (!p || !p.duracao) { $('#tBarra').style.width = '0'; $('#tAgora').textContent = '0:00'; $('#tTotal').textContent = '0:00'; return; }
-  const agora = Math.min(p.duracao, p.progresso + (p.tocando ? Date.now() - p.quando : 0));
-  $('#tBarra').style.width = (agora / p.duracao * 100) + '%';
+  const onda = $('#onda');
+  const agora = posicaoAgora();
+  onda.classList.toggle('parada', agora == null);
+  if (agora == null) {
+    pintarOnda(0); $('#tAgora').textContent = '0:00'; $('#tTotal').textContent = '0:00';
+    onda.setAttribute('aria-valuenow', 0); onda.setAttribute('aria-valuetext', '0:00'); return;
+  }
+  pintarOnda(agora / p.duracao);
   $('#tAgora').textContent = mmss(agora);
   $('#tTotal').textContent = mmss(p.duracao);
+  onda.setAttribute('aria-valuenow', Math.round(agora / p.duracao * 100));
+  onda.setAttribute('aria-valuetext', mmss(agora) + ' / ' + mmss(p.duracao));
 }
+// levar a música pra outro ponto: clique na onda ou setas do teclado (espera parar de apertar antes de mandar)
+let timerPosicao = null;
+function irParaPosicao(ms) {
+  const p = est && est.player;
+  if (!p || !p.duracao) return;
+  ms = Math.max(0, Math.min(p.duracao - 1000, ms));
+  Object.assign(p, { progresso: ms, quando: Date.now() });
+  animarBarra();
+  clearTimeout(timerPosicao);
+  timerPosicao = setTimeout(() => acao('posicao', { ms }), 250);
+}
+$('#onda').addEventListener('click', (e) => {
+  const p = est && est.player; if (!p || !p.duracao) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  irParaPosicao(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * p.duracao);
+});
+$('#onda').addEventListener('keydown', (e) => {
+  const p = est && est.player; const agora = posicaoAgora(); if (agora == null) return;
+  const passo = { ArrowRight: 5000, ArrowUp: 5000, ArrowLeft: -5000, ArrowDown: -5000, PageUp: 30000, PageDown: -30000 }[e.key];
+  if (e.key === 'Home') irParaPosicao(0);
+  else if (e.key === 'End') irParaPosicao(p.duracao);
+  else if (passo) irParaPosicao(agora + passo);
+  else return;
+  e.preventDefault();
+});
+montarOnda('');
 
 async function atualizar() {
   try {

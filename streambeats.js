@@ -23,7 +23,7 @@ let sea = null;
 try { sea = require('node:sea'); } catch { /* Node antigo */ }
 const EH_EXE = !!(sea && sea.isSea && sea.isSea());
 
-const VERSAO = '1.2.0';
+const VERSAO = '1.3.0';
 // Repositório do GitHub de onde o app baixa atualizações ("usuario/repositorio").
 // Vazio = atualização automática desligada.
 const GITHUB_REPO = 'stuwnado/StreamBeats-TwitchSongRequest';
@@ -124,6 +124,8 @@ const CONFIG_PADRAO = {
   ultima_versao_vista: '', // última versão cuja janela de "Novidades" o streamer já viu
   idioma: 'auto', // 'auto' (o do Windows), 'pt', 'en' ou 'es': painel e respostas do bot no chat
   deck_alvo: '', // pra onde os atalhos do Stream Deck apontam (se o app mudar de lugar, eles são refeitos)
+  chave_deck: '', // chave fixa do plugin do FIFINE (a dos atalhos muda a cada abertura; a do plugin fica gravada nele)
+  fifine_plugin: '', // versão e porta do plugin instalado no FIFINE Control Deck (se mudar, ele é refeito sozinho)
   recompensa_pedido_id: '',
   recompensa_prioridade_id: '',
   recompensa_earrape_id: '',
@@ -1002,6 +1004,7 @@ async function aoTrocarMusica(item) {
 let atualizando = false;
 let ultimaReconferenciaSpotify = 0;
 let playerAntes = null; // a conferência anterior, pra ver quando a mesma música recomeça
+let buscouEm = 0; // quando o painel mandou a música pra outro ponto (clique na onda)
 async function atualizarPlayer() {
   if (!spotifyConectado() || atualizando || Date.now() < pausaSpotifyAte) return;
   atualizando = true;
@@ -1029,7 +1032,8 @@ async function atualizarPlayer() {
     const uri = item ? item.uri : null;
     const antes = playerAntes;
     playerAntes = estado.player;
-    const recomecou = uri && uri === ultimaUri && antes && estado.player
+    // voltar a música pela onda do painel não conta como "recomeçou" (senão o !repeat seria gasto à toa)
+    const recomecou = uri && uri === ultimaUri && antes && estado.player && Date.now() - buscouEm > 4000
       && pedidos.some((p) => p.enviado && p.uri === uri)
       && estado.player.progresso + 5000 < antes.progresso + (antes.tocando ? estado.player.quando - antes.quando : 0);
     if (uri !== ultimaUri || recomecou) {
@@ -2163,6 +2167,33 @@ const ARQUIVOS_PUBLICOS = {
   '/overlay': ['overlay.html', 'text/html; charset=utf-8'],
   '/idiomas.json': ['idiomas.json', 'application/json; charset=utf-8'],
 };
+// Guarda uma cópia do overlay dentro do próprio OBS. Se o OBS carregar o overlay com o app fechado
+// (abriu o OBS antes, ou o app reiniciou), ele mostra essa cópia, que espera o app voltar sozinha.
+// Sem isso, o OBS fica com a página de erro até alguém colar o link de novo.
+const OVERLAY_SW = `const CACHE = 'overlay-v1';
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.add('/overlay')).catch(() => {}));
+});
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.pathname !== '/overlay') return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const r = await fetch(e.request);
+      if (r.ok) await cache.put('/overlay', r.clone());
+      return r;
+    } catch (erro) {
+      const copia = await cache.match('/overlay');
+      if (copia) return copia;
+      throw erro;
+    }
+  })());
+});
+`;
+
 const MANIFESTO = JSON.stringify({
   name: 'StreamBeats - TwitchSongRequest',
   short_name: 'StreamBeats',
@@ -2272,6 +2303,18 @@ async function acaoDoPainel(a) {
       await spotify('POST', '/me/player/previous');
       conferirPlayerEm(700);
       return null;
+    case 'posicao': {
+      // clique na onda sonora: leva a música pra esse ponto
+      const p = estado.player;
+      if (!p || !p.duracao) return 'Nada tocando agora.';
+      const ms = Math.round(Math.min(p.duracao - 1000, Math.max(0, Number(a.ms) || 0)));
+      buscouEm = Date.now();
+      await spotify('PUT', '/me/player/seek?position_ms=' + ms);
+      estado.player = Object.assign({}, p, { progresso: ms, quando: Date.now() });
+      playerAntes = estado.player;
+      conferirPlayerEm(700);
+      return null;
+    }
     case 'volume':
       if (Date.now() < earrapeAte) return 'Espera o earrape acabar.';
       await definirVolume(a.valor);
@@ -2370,6 +2413,8 @@ async function acaoDoPainel(a) {
       cfg.ultima_versao_vista = VERSAO;
       salvarConfig();
       return null;
+    case 'instalar-fifine':
+      return instalarPluginFifine();
     case 'criar-atalhos': {
       const pasta = await criarAtalhosDeck();
       return `🎛️ Atalhos criados na pasta "${path.basename(pasta)}". É só arrastar cada um pro botão do Stream Deck.`;
@@ -2447,6 +2492,117 @@ async function conferirAtalhosDeck() {
   } catch (e) { log('⚠️ Não consegui refazer os atalhos do Stream Deck: ' + e.message); }
 }
 
+// ---------------------------------------------------------------- plugin do FIFINE (AmpliGame D6 / Control Deck)
+// O programa da FIFINE é o "StreamDock" da Mirabox: ele aceita plugins no formato do Stream Deck da Elgato
+// (uma pasta .sdPlugin com manifest.json e uma página). Cada botão do StreamBeats vira uma ação na categoria
+// "StreamBeats" do Control Deck. Apertou: a página do plugin chama o /api/controle do app, sem abrir nada.
+const PLUGIN_FIFINE_ID = 'com.streambeats.controle';
+const PNG_VAZIO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const TITULOS_DECK = { 'tocar-pausar': 'Play/Pausa', pular: 'Pular', voltar: 'Voltar', banir: 'Banir', pedidos: 'Pedidos', 'volume-mais': 'Vol +', 'volume-menos': 'Vol -', earrape: 'Earrape' };
+// Só para testes: STREAMBEATS_STREAMDOCK aponta pra uma pasta falsa do Control Deck (a prévia nunca mexe no de verdade).
+const pastaStreamDock = () => (!EH_EXE && process.env.STREAMBEATS_STREAMDOCK) || path.join(process.env.APPDATA || '', 'HotSpot', 'StreamDock');
+const pastaPluginFifine = () => path.join(pastaStreamDock(), 'plugins', PLUGIN_FIFINE_ID + '.sdPlugin');
+const marcaPluginFifine = () => `${VERSAO}:${PORTA}:${idiomaAtual()}`;
+
+function paginaPluginFifine() {
+  // A página roda dentro do Control Deck. A chave e a porta vão gravadas nela.
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>StreamBeats</title></head><body><script>
+var ENDERECO = ${JSON.stringify(`http://127.0.0.1:${PORTA}/api/controle`)};
+var CHAVE = ${JSON.stringify(cfg.chave_deck)};
+var PREFIXO = ${JSON.stringify(PLUGIN_FIFINE_ID + '.')};
+function mandar(acao) {
+  var url = ENDERECO + '?acao=' + encodeURIComponent(acao) + '&chave=' + encodeURIComponent(CHAVE) + '&t=' + Date.now();
+  // GET simples, sem cabeçalhos: o Control Deck deixa passar. Se o fetch não existir ou for barrado, tenta como imagem.
+  if (window.fetch) return fetch(url, { mode: 'no-cors', cache: 'no-store' }).then(function () { return true; }, function () { return porImagem(url); });
+  return porImagem(url);
+}
+function porImagem(url) {
+  return new Promise(function (ok) {
+    var i = new Image();
+    i.onload = function () { ok(true); };
+    i.onerror = function () { ok(false); }; // o app responde com uma imagem: erro = o app não respondeu
+    i.src = url + '&img=1';
+  });
+}
+window.connectElgatoStreamDeckSocket = function (porta, uuid, evento) {
+  var ws = new WebSocket('ws://127.0.0.1:' + porta);
+  ws.onopen = function () { ws.send(JSON.stringify({ event: evento, uuid: uuid })); };
+  ws.onmessage = function (m) {
+    var d; try { d = JSON.parse(m.data); } catch (e) { return; }
+    if (d.event !== 'keyDown' || String(d.action || '').indexOf(PREFIXO) !== 0) return;
+    var acao = d.action.slice(PREFIXO.length);
+    mandar(acao).then(function (chegou) {
+      if (!chegou) ws.send(JSON.stringify({ event: 'showAlert', context: d.context })); // o StreamBeats está fechado
+    });
+  };
+};
+</script></body></html>
+`;
+}
+
+function manifestoPluginFifine() {
+  return {
+    Actions: Object.entries(COMANDOS_DECK).map(([acao, [nome]]) => ({
+      Icon: `images/lista-${acao}`,
+      Name: t(nome),
+      States: [{ Image: `images/${acao}`, Title: t(TITULOS_DECK[acao] || nome), TitleAlignment: 'bottom', FontSize: '11', ShowTitle: true }],
+      Controllers: ['Keypad'],
+      SupportedInMultiActions: true,
+      UserTitleEnabled: true,
+      Tooltip: t(nome),
+      UUID: `${PLUGIN_FIFINE_ID}.${acao}`,
+    })),
+    SDKVersion: 3,
+    Author: 'StreamBeats',
+    Name: 'StreamBeats',
+    Icon: 'images/plugin',
+    CodePath: 'plugin/index.html',
+    Description: t('Controle o StreamBeats pelos botões do FIFINE.'),
+    Category: 'StreamBeats',
+    CategoryIcon: 'images/categoria',
+    Version: VERSAO,
+    URL: GITHUB_REPO ? `https://github.com/${GITHUB_REPO}` : 'https://github.com',
+    OS: [{ Platform: 'windows', MinimumVersion: '7' }],
+    Software: { MinimumVersion: '2.9' },
+  };
+}
+
+function gravarPluginFifine() {
+  if (!cfg.chave_deck) { cfg.chave_deck = crypto.randomBytes(18).toString('hex'); salvarConfig(); }
+  const pasta = pastaPluginFifine();
+  fs.mkdirSync(path.join(pasta, 'plugin'), { recursive: true });
+  fs.mkdirSync(path.join(pasta, 'images'), { recursive: true });
+  const icones = JSON.parse(lerArquivo('assets/fifine-icones.json').toString('utf8'));
+  for (const [arq, base64] of Object.entries(icones)) fs.writeFileSync(path.join(pasta, arq), Buffer.from(base64, 'base64'));
+  fs.writeFileSync(path.join(pasta, 'plugin', 'index.html'), paginaPluginFifine());
+  fs.writeFileSync(path.join(pasta, 'manifest.json'), JSON.stringify(manifestoPluginFifine(), null, 2));
+  cfg.fifine_plugin = marcaPluginFifine();
+  salvarConfig();
+  return pasta;
+}
+
+async function instalarPluginFifine() {
+  if (process.platform !== 'win32' && !process.env.STREAMBEATS_STREAMDOCK) throw new Error('O plugin do FIFINE só funciona no Windows.');
+  if (PORTA !== 8888 && !process.env.STREAMBEATS_STREAMDOCK) return '⚠️ Este é um app de teste (outra porta): o plugin não é instalado no Control Deck de verdade.';
+  if (!fs.existsSync(pastaStreamDock())) {
+    return '⚠️ Não achei o programa da FIFINE (Control Deck) neste PC. Instale e abra ele uma vez, e depois clique aqui de novo.';
+  }
+  const pasta = gravarPluginFifine();
+  log('🎛️ Plugin do StreamBeats instalado no FIFINE Control Deck: ' + pasta);
+  return '✅ Plugin instalado. Agora feche o Control Deck pelo ícone perto do relógio e abra de novo.';
+}
+
+// Ao abrir: se o plugin já está instalado e o app mudou (versão, porta ou idioma), refaz ele sozinho.
+function conferirPluginFifine() {
+  if (PORTA !== 8888 && !process.env.STREAMBEATS_STREAMDOCK) return; // app de teste: não mexe no plugin de verdade
+  try {
+    if (!fs.existsSync(pastaPluginFifine()) || cfg.fifine_plugin === marcaPluginFifine()) return;
+    gravarPluginFifine();
+    log('🎛️ O plugin do FIFINE foi atualizado. Se os botões não mudarem, feche e abra o Control Deck.');
+  } catch (e) { log('⚠️ Não consegui atualizar o plugin do FIFINE: ' + e.message); }
+}
+
 // Botão "Testar" do painel: abre o próprio atalho (igual a dar dois cliques nele) e espera o comando chegar.
 // Se funcionar aqui e não no Stream Deck, o problema está no programa do Stream Deck.
 let testeDeck = null;
@@ -2487,12 +2643,21 @@ async function enviarComandoDeck(acao) {
 }
 
 async function tratarControle(req, res) {
-  if (req.method !== 'POST' || req.headers['x-controle'] !== CHAVE_CONTROLE) return json(res, 403, { erro: 'chave inválida' });
-  const corpo = await lerCorpo(req).catch(() => null);
+  // Atalhos (.lnk): POST com a chave no cabeçalho. Plugin do FIFINE: a chave fixa dele no corpo ou no endereço
+  // (o plugin roda numa página do Control Deck, que não consegue mandar cabeçalhos próprios pra outro endereço).
+  const u = new URL(req.url, URL_PAINEL);
+  if (req.method !== 'POST' && req.method !== 'GET') return json(res, 405, { erro: 'método' });
+  const corpo = req.method === 'POST' ? await lerCorpo(req).catch(() => null) : null;
+  const doPlugin = !!cfg.chave_deck && (u.searchParams.get('chave') || (corpo && corpo.chave)) === cfg.chave_deck;
+  if (!doPlugin && (req.method !== 'POST' || req.headers['x-controle'] !== CHAVE_CONTROLE)) return json(res, 403, { erro: 'chave inválida' });
   try {
-    const acao = String((corpo && corpo.acao) || '');
+    const acao = String((corpo && corpo.acao) || u.searchParams.get('acao') || '');
     if (testeDeck && testeDeck.acao === acao) testeDeck.ok(true);
     const aviso = await executarComandoDeck(acao);
+    if (u.searchParams.get('img') === '1') { // o plugin pediu como imagem: devolve um pontinho transparente
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
+      return res.end(PNG_VAZIO);
+    }
     return json(res, 200, { ok: true, aviso });
   } catch (e) {
     log('❗ Stream Deck: ' + e.message);
@@ -2580,12 +2745,20 @@ function iniciarServidor() {
         }
 
         if (u.pathname === '/overlay/estado') return json(res, 200, estadoParaOverlay());
+        if (u.pathname === '/overlay-sw.js') {
+          res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+          return res.end(OVERLAY_SW);
+        }
 
         if (ARQUIVOS_PUBLICOS[u.pathname]) {
           const [arq, tipo] = ARQUIVOS_PUBLICOS[u.pathname];
-          res.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': u.pathname === '/overlay' ? 'no-store' : 'max-age=86400' });
+          // idiomas.json muda a cada versão: o painel busca de novo sempre (senão as frases novas ficam sem tradução por um dia)
+          const guardar = u.pathname === '/overlay' ? 'no-store' : u.pathname === '/idiomas.json' ? 'no-cache' : 'max-age=86400';
+          res.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': guardar });
           // Só para desenvolvimento: STREAMBEATS_OVERLAY aponta para um overlay de teste (prévia).
           if (u.pathname === '/overlay' && !EH_EXE && process.env.STREAMBEATS_OVERLAY) return res.end(fs.readFileSync(process.env.STREAMBEATS_OVERLAY));
+          // o overlay sabe de qual versão ele é (a cópia guardada no OBS pode ser de uma versão antiga)
+          if (u.pathname === '/overlay') return res.end(lerArquivo(arq).toString('utf8').replace('__VERSAO__', VERSAO));
           return res.end(lerArquivo(arq));
         }
         if (u.pathname === '/manifest.webmanifest') {
@@ -2692,6 +2865,7 @@ async function main() {
     htmlDoPainel();
     for (const [arq] of Object.values(ARQUIVOS_PUBLICOS)) lerArquivo(arq);
     lerArquivo('CHANGELOG.md'); // a janela de novidades lê daqui
+    lerArquivo('assets/fifine-icones.json'); // ícones do plugin do FIFINE
     if (process.env.STREAMBEATS_AUTOTESTE_ARQ) fs.writeFileSync(process.env.STREAMBEATS_AUTOTESTE_ARQ, 'AUTOTESTE OK ' + VERSAO);
     imprimir('AUTOTESTE OK');
     process.exit(0);
@@ -2743,6 +2917,7 @@ async function main() {
   setInterval(recuperarTwitch, 30000); // abriu sem internet? quando a Twitch voltar, entra com o login de novo
   setInterval(conferirLoginTwitch, 3600000); // a Twitch exige conferir o login de hora em hora (o da abertura é feito ao conectar o chat)
   setTimeout(conferirAtalhosDeck, 5000); // o app mudou de lugar? refaz os atalhos do Stream Deck
+  setTimeout(conferirPluginFifine, 6000); // o app mudou de versão ou de porta? refaz o plugin do FIFINE
   if (GITHUB_REPO) {
     setTimeout(() => procurarAtualizacao(), 10000);
     setInterval(() => procurarAtualizacao(), 6 * 3600000);
