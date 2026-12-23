@@ -20,6 +20,7 @@ Roda no PC dele, de graça, sem limite de pedidos e sem mandar dados para sites 
 - **Status sempre à vista:** dois cartões no canto mostram a Twitch (ao vivo, offline, desconectada) e o Spotify (tocando, pausado, desconectado).
 - **Histórico das 3 últimas lives**, com botão pra criar uma playlist no Spotify com as músicas da live que você escolher.
 - A fila fica **salva no PC**, e o app roda **sem janela preta**.
+- **Abre junto com o Windows** (se você quiser) e fica num **ícone perto do relógio**.
 - **Atualização pelo GitHub** com um clique (depois de configurada).
 
 ## O que precisa
@@ -56,8 +57,8 @@ Tudo salva sozinho. Depois de sincronizado, o quadro vira uma linha só.
 
 **Antes da live:** abra o Spotify e dê play numa playlist. Quando os pedidos acabam, o Spotify volta pra ela sozinho.
 
-- **Fechar o painel não desliga o app.** Os pedidos continuam funcionando. Pra ver o painel de novo, abra o app outra vez.
-- **Para desligar de verdade:** botão **Desligar**, no topo do painel.
+- **Fechar o painel não desliga o app.** Os pedidos continuam funcionando. Pra ver o painel de novo, clique no ícone do StreamBeats perto do relógio (ou abra o app outra vez).
+- **Para desligar de verdade:** botão **Desligar**, no topo do painel. Ou clique com o botão direito no ícone perto do relógio e escolha **Desligar o StreamBeats**.
 - **Status no canto esquerdo:** o cartão da Twitch fica verde (ao vivo), cinza (offline, lendo o chat) ou vermelho (desconectado). O do Spotify fica verde (tocando), amarelo (pausado) ou vermelho (fechado ou desconectado). Clique num deles pra conferir a conexão. Se o login não valer mais, abre a Sincronização. Pra saber se a live está no ar, o app precisa do passo 3 (entrar na Twitch).
 - **A janela tem tamanho fixo** (900 × 650). Se alguém puxar a borda, ela volta sozinha pro tamanho certo.
 - **Idioma:** o botão com o globo, no topo do painel, troca entre português, inglês e espanhol. As respostas do bot no chat seguem o mesmo idioma. No **Automático**, o app usa o idioma do Windows.
@@ -132,6 +133,20 @@ A tecla manda o comando direto pro StreamBeats, sem abrir janela. Com o app fech
 **Não funcionou?** No painel, clique em **Testar** ao lado do comando: ele abre o atalho do mesmo jeito que o Stream Deck faz e avisa se o comando chegou. Se funcionar no Testar e não no botão, o problema é no programa do Stream Deck: use a ação de abrir arquivo/programa e escolha o atalho. Se o app mudar de pasta ou de nome, os atalhos são refeitos sozinhos (aí é só arrastar de novo pro botão, se algum parar).
 
 O **Pular** daqui respeita a fila de pedidos. As teclas de mídia comuns pulam pra próxima da playlist do Spotify. Os atalhos só funcionam no próprio PC, com uma chave que o app guarda na pasta dele (`controle.chave`).
+
+## Abrir com o Windows e o ícone perto do relógio
+
+Enquanto o app está aberto, o ícone do StreamBeats fica perto do relógio do Windows:
+
+- **Clique** nele pra ver o painel. Se a janela já estiver aberta, ela vem pra frente.
+- **Botão direito** mostra **Abrir o painel** e **Desligar o StreamBeats**.
+- Não achou o ícone? Clique na **setinha (^)** ao lado do relógio: o Windows guarda os ícones novos ali. Dá pra arrastar o do StreamBeats pra fora, pra ele ficar sempre à vista.
+
+Pra o app abrir sozinho quando você liga o PC, marque **Configuração → Abrir com o Windows**. Ele abre sem janela, só com o ícone perto do relógio, e já fica pronto pra receber pedidos.
+
+- Pra parar, é só desmarcar a caixinha. Também dá pra desativar pelo Gerenciador de Tarefas do Windows, em **Aplicativos de inicialização**.
+- O app cria um atalho na pasta **Inicializar** do Windows. Se você mudar o app de pasta, abra ele uma vez: o atalho é refeito sozinho.
+- O Spotify não abre junto. Antes da live, abra o Spotify e dê play numa playlist, como sempre.
 
 ## Atualizações (para quem publica o app no GitHub)
 

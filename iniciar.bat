@@ -9,4 +9,5 @@ if errorlevel 1 (
   exit /b
 )
 rem Abre o app escondido: so o painel aparece. Para desligar, use o botao Desligar do painel.
-powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0ferramentas\iniciar-oculto.ps1"
+rem O final da linha repassa o que vier junto: o atalho de abrir junto com o Windows manda -Bandeja.
+powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0ferramentas\iniciar-oculto.ps1" %*

@@ -69,6 +69,7 @@ Keeps your last 3 streams. Pick one and create the Spotify playlist in one click
 - Manual request approval (optional)
 - `!volume`, `!earrape`, `!furarfila` and `!repeat` from chat
 - Updates itself, with signature check
+- Starts with Windows (optional) and stays in an icon next to the clock
 - Panel and bot replies in English, Spanish or Portuguese
 
 ## Getting started

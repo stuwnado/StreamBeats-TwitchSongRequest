@@ -3,6 +3,7 @@ tokens.json
 config.json
 fila.json
 # cópias de segurança deles (.bak, .tmp, .corrompido)
+tokens.json.*
 config.json.*
 fila.json.*
 registro.log
@@ -21,3 +22,14 @@ previa/
 # chave e atalhos do Stream Deck (pessoais)
 controle.chave
 Atalhos pro Stream Deck/
+
+# segredos e arquivos locais de ferramentas: NUNCA subir pro GitHub
+.env
+.env.*
+.claude/
+.claude/settings.local.json
+# cópia do tokens.json feita à mão (ex.: "tokens - Copia.json")
+tokens*.json
+
+# pacote de ícones solto na raiz (cópia idêntica do que já está em assets/)
+StreamBeats_Icon_Pack.zip

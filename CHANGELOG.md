@@ -2,6 +2,15 @@
 
 O que mudou em cada versão, em poucas palavras.
 
+## v1.4.0 (2026-12-23)
+
+O app agora pode abrir junto com o Windows e ganhou um ícone perto do relógio.
+
+- Opção nova em Configuração → Abrir com o Windows: o StreamBeats abre sozinho quando você liga o PC, sem janela, só com o ícone perto do relógio. Ela vem desligada: é só marcar a caixinha.
+- Ícone do StreamBeats perto do relógio enquanto o app está aberto: clique nele pra ver o painel (se a janela já estiver aberta, ela vem pra frente). Com o botão direito dá pra desligar o app.
+- Não achou o ícone? Clique na setinha (^) ao lado do relógio: o Windows guarda os ícones novos ali. Dá pra arrastar o do StreamBeats pra fora, pra ele ficar sempre à vista.
+- Em inglês, faltava um espaço numa frase da Ajuda.
+
 ## v1.3.0 (2026-12-11)
 
 Painel com visual novo, overlay que volta sozinho no OBS e plugin pro FIFINE.

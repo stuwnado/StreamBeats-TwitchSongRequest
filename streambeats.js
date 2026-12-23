@@ -23,7 +23,7 @@ let sea = null;
 try { sea = require('node:sea'); } catch { /* Node antigo */ }
 const EH_EXE = !!(sea && sea.isSea && sea.isSea());
 
-const VERSAO = '1.3.0';
+const VERSAO = '1.4.0';
 // Repositório do GitHub de onde o app baixa atualizações ("usuario/repositorio").
 // Vazio = atualização automática desligada.
 const GITHUB_REPO = 'stuwnado/StreamBeats-TwitchSongRequest';
@@ -39,6 +39,7 @@ const ARQ_LOG = path.join(PASTA, 'registro.log');
 const ARQ_CONTROLE = path.join(PASTA, 'controle.chave'); // chave dos atalhos do Stream Deck
 const PORTA = Number(argumento('porta')) || Number(process.env.STREAMBEATS_PORTA) || 8888; // outra porta só para testes
 const URL_PAINEL = `http://127.0.0.1:${PORTA}/`;
+const TITULO_JANELA = 'StreamBeats - TwitchSongRequest'; // o <title> do painel.html: o ícone da bandeja acha a janela do painel por ele
 const URL_OVERLAY = `http://127.0.0.1:${PORTA}/overlay`;
 const SPOTIFY_REDIRECT = `http://127.0.0.1:${PORTA}/spotify`;
 const TWITCH_REDIRECT = `http://localhost:${PORTA}/twitch`;
@@ -92,6 +93,8 @@ const DE_NIVEL_ANTIGO = { desligado: [], mods: [], vips: ['vips'], subs: ['subs'
 
 let TEM_TERMINAL = false;
 try { TEM_TERMINAL = !!(process.stdout && process.stdout.isTTY) && !process.argv.includes('--oculto'); } catch { /* sem janela */ }
+// --bandeja: foi o Windows que abriu o app, ao ligar o PC. Ele não abre a janela do painel: fica só o ícone perto do relógio.
+const ABRIU_NA_BANDEJA = process.argv.includes('--bandeja');
 
 const CONFIG_PADRAO = {
   canal_twitch: '',
@@ -126,6 +129,7 @@ const CONFIG_PADRAO = {
   deck_alvo: '', // pra onde os atalhos do Stream Deck apontam (se o app mudar de lugar, eles são refeitos)
   chave_deck: '', // chave fixa do plugin do FIFINE (a dos atalhos muda a cada abertura; a do plugin fica gravada nele)
   fifine_plugin: '', // versão e porta do plugin instalado no FIFINE Control Deck (se mudar, ele é refeito sozinho)
+  inicio_alvo: '', // o que o atalho de "abrir junto com o Windows" abre (se o app mudar de lugar, o atalho é refeito)
   recompensa_pedido_id: '',
   recompensa_prioridade_id: '',
   recompensa_earrape_id: '',
@@ -317,18 +321,22 @@ function abrirNavegador(url) {
   else if (process.platform === 'darwin') exec(`open "${url}"`);
   else exec(`xdg-open "${url}"`);
 }
+function caminhoDoEdge() {
+  if (process.platform !== 'win32') return null;
+  return [
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  ].find((p) => fs.existsSync(p)) || null;
+}
+let painelFoiAberto = false; // este app já abriu a janela do painel alguma vez
 function abrirPainel() {
-  if (process.platform === 'win32') {
-    const edge = [
-      'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-      'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    ].find((p) => fs.existsSync(p));
-    if (edge) {
-      // modo "app": abre como uma janela de programa, sem barra de endereço.
-      // Tamanho fixo de 900 x 650: o próprio painel puxa a janela de volta se alguém mudar o tamanho.
-      spawn(edge, ['--app=' + URL_PAINEL, '--window-size=900,650'], { detached: true, stdio: 'ignore' }).unref();
-      return;
-    }
+  painelFoiAberto = true;
+  const edge = caminhoDoEdge();
+  if (edge) {
+    // modo "app": abre como uma janela de programa, sem barra de endereço.
+    // Tamanho fixo de 900 x 650: o próprio painel puxa a janela de volta se alguém mudar o tamanho.
+    spawn(edge, ['--app=' + URL_PAINEL, '--window-size=900,650'], { detached: true, stdio: 'ignore' }).unref();
+    return;
   }
   abrirNavegador(URL_PAINEL);
 }
@@ -401,6 +409,7 @@ function normalizarConfig(c) {
   if (!/^[0-9a-z]{20,40}$/i.test(n.twitch_client_id)) n.twitch_client_id = '';
   for (const k of ['responder_no_chat', 'bloquear_explicitas', 'somente_subs_e_vips', 'aprovar_pedidos', 'esconder_overlay_pausado', 'pedidos_abertos']) n[k] = !!n[k];
   n.idioma = IDIOMAS.includes(n.idioma) ? n.idioma : 'auto';
+  n.inicio_alvo = String(n.inicio_alvo || '').slice(0, 2000);
   const P = CONFIG_PADRAO; // valor inválido volta pro padrão
   n.cooldown_segundos = inteiro(n.cooldown_segundos, P.cooldown_segundos, 0, 3600);
   n.max_pedidos_por_pessoa = inteiro(n.max_pedidos_por_pessoa, P.max_pedidos_por_pessoa, 1, 100);
@@ -477,6 +486,7 @@ async function aplicarConfig(novo) {
     || antes.twitch_client_id !== cfg.twitch_client_id) {
     await reconectarChat();
   }
+  if (antes.idioma !== cfg.idioma) reiniciarBandeja(); // o menu do ícone perto do relógio muda de idioma junto
 }
 
 // ---------------------------------------------------------------- fila salva no disco
@@ -2120,6 +2130,8 @@ async function aplicarAtualizacao() {
   }
   log(`✅ Atualizado para a versão ${a.versao}. Reabrindo...`);
   salvarFila();
+  desligando = true;
+  pararBandeja(); // o app novo põe o ícone dele perto do relógio
   setTimeout(() => {
     spawn(exe, ['--sem-janela'], { cwd: PASTA, detached: true, stdio: 'ignore', env: { ...process.env, STREAMBEATS_ESPERAR_MS: '2500' } }).unref();
     process.exit(0);
@@ -2276,6 +2288,8 @@ function estadoParaPainel() {
       pasta: path.join(PASTA, 'Atalhos pro Stream Deck'),
       windows: process.platform === 'win32',
     },
+    inicio: estadoDoInicio(), // abrir junto com o Windows: { disponivel, ligado, desativado }
+    bandeja: bandejaPronta, // o ícone perto do relógio está aparecendo
     logs,
   };
 }
@@ -2423,6 +2437,8 @@ async function acaoDoPainel(a) {
       return executarComandoDeck(String(a.acao || ''));
     case 'testar-atalho':
       return testarAtalhoDeck(String(a.acao || ''));
+    case 'inicio-windows':
+      return a.ligar ? ligarInicioComWindows() : desligarInicioComWindows();
     default:
       return 'Ação desconhecida.';
   }
@@ -2448,7 +2464,8 @@ async function executarComandoDeck(acao) {
   }
 }
 
-const textoPs = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+// Texto entre aspas simples do PowerShell. Ele também trata as aspas "curvas" (‘ ’ ‚ ‛) como aspas: todas vão dobradas.
+const textoPs = (s) => "'" + String(s).replace(/['\u2018\u2019\u201A\u201B]/g, '$&$&') + "'";
 // Cria um atalho (.lnk) pra cada comando. O Stream Deck só precisa "abrir" o atalho.
 async function criarAtalhosDeck(abrirPasta = true) {
   if (process.platform !== 'win32') throw new Error('Os atalhos do Stream Deck só funcionam no Windows.');
@@ -2666,7 +2683,10 @@ async function tratarControle(req, res) {
 }
 
 async function desligar() {
+  if (desligando) return;
+  desligando = true;
   log('Desligando...');
+  pararBandeja();
   salvarFila();
   if (Date.now() < earrapeAte && volumeAntesEarrape != null) {
     try { await definirVolume(volumeAntesEarrape); } catch { /* tentamos */ }
@@ -2837,6 +2857,398 @@ fetch('/twitch-token?' + new URLSearchParams({access_token: p.get('access_token'
   });
 }
 
+// ---------------------------------------------------------------- ícone na bandeja (perto do relógio)
+// O Node não sabe pôr um ícone na bandeja do Windows. Quem põe é um PowerShell escondido, só com o que já
+// vem no Windows. Ele mostra o ícone e o menu: clicar no ícone traz a janela do painel pra frente (ou abre
+// uma, se não tiver nenhuma). Ele avisa o app pela saída ("pronto", "desligar") e ouve pela entrada ("sair").
+// Se o app fechar por qualquer motivo, o ícone some sozinho.
+// Só para testes: STREAMBEATS_SEM_BANDEJA=1 abre o app sem o ícone.
+const TEM_BANDEJA = process.platform === 'win32' && process.env.STREAMBEATS_SEM_BANDEJA !== '1';
+let bandeja = null; // o PowerShell que mostra o ícone
+let bandejaPronta = false;
+let bandejaFalhas = 0;
+let desligando = false;
+
+function caminhoDoPowerShell() {
+  const p = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  return fs.existsSync(p) ? p : 'powershell.exe';
+}
+// Tira do .ico a imagem de um tamanho (no nosso .ico, cada imagem é um PNG).
+function pngDoIcone(lado) {
+  const b = lerArquivo('assets/streambeats.ico');
+  const quantas = b.readUInt16LE(4);
+  for (let i = 0; i < quantas; i++) {
+    const e = 6 + 16 * i;
+    if ((b[e] || 256) !== lado) continue;
+    const inicio = b.readUInt32LE(e + 12);
+    const img = b.subarray(inicio, inicio + b.readUInt32LE(e + 8));
+    return img.length > 8 && img.readUInt32BE(0) === 0x89504E47 ? img : null;
+  }
+  return null;
+}
+// O programinha do ícone. A imagem do ícone vai numa variável de ambiente (STREAMBEATS_ICONE), não cabe aqui.
+function scriptDaBandeja() {
+  const dica = PORTA === 8888 ? TITULO_JANELA : `StreamBeats (teste, porta ${PORTA})`;
+  return `$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+$app = [System.Diagnostics.Process]::GetProcessById(${process.pid})
+$url = ${textoPs(URL_PAINEL)}
+$titulo = ${textoPs(TITULO_JANELA)}
+$edge = ${textoPs(caminhoDoEdge() || '')}
+# Funcoes do Windows pra achar a janela do painel e trazer pra frente, e pro menu ficar nitido em tela com zoom.
+# Se o PC nao deixar usar, o icone funciona igual: so abre uma janela nova em vez de trazer a que ja existe.
+$w = $null
+try {
+  $w = Add-Type -Name Janelas -Namespace StreamBeats -PassThru -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string classe, string titulo);
+[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr janela);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr janela, int modo);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr janela);
+[DllImport("psapi.dll")] public static extern bool EmptyWorkingSet(IntPtr processo);
+'@
+  [void]$w::SetProcessDPIAware()
+} catch { $w = $null }
+[System.Windows.Forms.Application]::EnableVisualStyles()
+# o icone, no tamanho certo pra tela (16 pontos com zoom de 100%, 24 com 150%...)
+$lado = [System.Windows.Forms.SystemInformation]::SmallIconSize.Width
+$icone = [System.Drawing.SystemIcons]::Application
+try {
+  $png = [System.Drawing.Image]::FromStream((New-Object System.IO.MemoryStream (,[Convert]::FromBase64String($env:STREAMBEATS_ICONE))))
+  $bmp = New-Object System.Drawing.Bitmap $lado, $lado
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+  $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+  $g.DrawImage($png, 0, 0, $lado, $lado)
+  $g.Dispose()
+  $icone = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+} catch { }
+$ni = New-Object System.Windows.Forms.NotifyIcon
+$ni.Icon = $icone
+$ni.Text = ${textoPs(dica)}
+$menu = New-Object System.Windows.Forms.ContextMenu
+$mAbrir = New-Object System.Windows.Forms.MenuItem ${textoPs(t('Abrir o painel'))}
+$mAbrir.DefaultItem = $true
+$mSair = New-Object System.Windows.Forms.MenuItem ${textoPs(t('Desligar o StreamBeats'))}
+[void]$menu.MenuItems.Add($mAbrir)
+[void]$menu.MenuItems.Add('-')
+[void]$menu.MenuItems.Add($mSair)
+$ni.ContextMenu = $menu
+$global:abriuEm = [DateTime]::MinValue
+$global:trazer = $false
+$global:lendo = $null
+$global:voltas = 0
+function Sair {
+  try { $ni.Visible = $false; $ni.Dispose() } catch { }
+  [Environment]::Exit(0)
+}
+function AcharJanela {
+  if ($w) { return $w::FindWindow('Chrome_WidgetWin_1', $titulo) }
+  return [IntPtr]::Zero
+}
+function MostrarPainel {
+  try {
+    $h = AcharJanela
+    if ($h -ne [IntPtr]::Zero) {
+      # o painel ja esta aberto: tira do minimizado (9 = restaurar) e traz pra frente
+      if ($w::IsIconic($h)) { [void]$w::ShowWindow($h, 9) }
+      [void]$w::SetForegroundWindow($h)
+      return
+    }
+    # dois cliques seguidos nao abrem duas janelas
+    if (([DateTime]::Now - $global:abriuEm).TotalSeconds -lt 5) { return }
+    $global:abriuEm = [DateTime]::Now
+    $global:trazer = $true
+    if ($edge) { Start-Process -FilePath $edge -ArgumentList ('--app=' + $url), '--window-size=900,650' }
+    else { Start-Process $url }
+  } catch { }
+}
+$entrada = $null
+try {
+  $entrada = New-Object System.IO.StreamReader ([Console]::OpenStandardInput())
+  $global:lendo = $entrada.ReadLineAsync()
+} catch { }
+$relogio = New-Object System.Windows.Forms.Timer
+$relogio.Interval = 400
+$relogio.add_Tick({
+  try {
+    if ($app.HasExited) { Sair }
+    # uns 10 segundos depois de abrir: devolve pro Windows a memoria que so foi usada pra abrir
+    $global:voltas++
+    if ($global:voltas -eq 25 -and $w) { [GC]::Collect(); [void]$w::EmptyWorkingSet([System.Diagnostics.Process]::GetCurrentProcess().Handle) }
+    if ($global:lendo -ne $null -and $global:lendo.IsCompleted) {
+      $linha = $null
+      try { $linha = $global:lendo.Result } catch { }
+      if ($linha -eq $null) { $global:lendo = $null }
+      elseif ($linha.Trim() -eq 'sair') { Sair }
+      else { $global:lendo = $entrada.ReadLineAsync() }
+    }
+    if ($global:trazer) {
+      # a janela que acabou de abrir vem pra frente assim que aparecer
+      if (([DateTime]::Now - $global:abriuEm).TotalSeconds -gt 12) { $global:trazer = $false }
+      else {
+        $h = AcharJanela
+        if ($h -ne [IntPtr]::Zero) { $global:trazer = $false; [void]$w::SetForegroundWindow($h) }
+      }
+    }
+  } catch { }
+})
+$relogio.Start()
+$ni.add_MouseClick({ if ($_.Button -eq [System.Windows.Forms.MouseButtons]::Left) { MostrarPainel } })
+$mAbrir.add_Click({ MostrarPainel })
+$mSair.add_Click({
+  try {
+    $dono = New-Object System.Windows.Forms.Form
+    $dono.TopMost = $true
+    $r = [System.Windows.Forms.MessageBox]::Show($dono, ${textoPs(t('Desligar o StreamBeats? Os pedidos do chat vão parar de funcionar.'))}, 'StreamBeats', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
+    $dono.Dispose()
+    if ($r -eq [System.Windows.Forms.DialogResult]::Yes) { [Console]::Out.WriteLine('desligar') }
+  } catch { }
+})
+$ni.Visible = $true
+[Console]::Out.WriteLine('pronto')
+try { [System.Windows.Forms.Application]::Run() } finally { $ni.Visible = $false; $ni.Dispose() }
+`;
+}
+function iniciarBandeja() {
+  if (!TEM_BANDEJA || bandeja || desligando) return;
+  const inicio = Date.now();
+  let p;
+  try {
+    const ambiente = { ...process.env };
+    const png = pngDoIcone(64);
+    if (png) ambiente.STREAMBEATS_ICONE = png.toString('base64');
+    p = spawn(caminhoDoPowerShell(),
+      ['-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand', Buffer.from(scriptDaBandeja(), 'utf16le').toString('base64')],
+      { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: ambiente });
+  } catch (e) {
+    log('⚠️ Não consegui mostrar o ícone do StreamBeats perto do relógio: ' + e.message);
+    return;
+  }
+  bandeja = p;
+  let pronta = false;
+  // travou antes de aparecer (PC muito ocupado ou bloqueio): fecha e tenta de novo
+  const vigia = setTimeout(() => { if (!pronta) { try { p.kill(); } catch { /* já fechou */ } } }, 60000);
+  let resto = '';
+  p.stdout.setEncoding('utf8');
+  p.stdout.on('data', (d) => {
+    resto = (resto + d).slice(-2000);
+    for (let i = resto.indexOf('\n'); i >= 0; i = resto.indexOf('\n')) {
+      const linha = resto.slice(0, i).trim();
+      resto = resto.slice(i + 1);
+      if (linha === 'pronto') { pronta = true; if (bandeja === p) bandejaPronta = true; }
+      if (linha === 'desligar') { log('🔌 Desligando pelo ícone perto do relógio.'); desligar(); }
+    }
+  });
+  p.stdout.on('error', () => {});
+  p.stdin.on('error', () => {}); // o ícone já fechou: não tem pra quem escrever
+  const acabou = () => {
+    clearTimeout(vigia);
+    if (bandeja !== p) return;
+    bandeja = null;
+    bandejaPronta = false;
+    if (desligando) return;
+    if (p.deProposito) { iniciarBandeja(); return; } // mudou o idioma: o ícone volta com o menu no idioma novo
+    // durou bastante e caiu (alguém fechou o PowerShell): começa a contar de novo
+    bandejaFalhas = pronta && Date.now() - inicio > 60000 ? 1 : bandejaFalhas + 1;
+    if (bandejaFalhas <= 3) { setTimeout(iniciarBandeja, 3000 * bandejaFalhas); return; }
+    log('⚠️ Não consegui mostrar o ícone do StreamBeats perto do relógio. O app funciona normalmente: pra ver o painel, abra o app de novo.');
+    if (ABRIU_NA_BANDEJA && !painelFoiAberto) abrirPainel(); // sem ícone e sem janela ninguém acharia o app
+  };
+  p.on('error', acabou);
+  p.on('exit', acabou);
+}
+// Pede pro ícone sair direito (assim ele some na hora, sem deixar um ícone "fantasma" perto do relógio).
+function pararBandeja() {
+  if (!bandeja) return;
+  try { bandeja.stdin.write('sair\n'); } catch { /* já fechou */ }
+}
+function reiniciarBandeja() {
+  if (!bandeja) { iniciarBandeja(); return; }
+  bandeja.deProposito = true;
+  pararBandeja();
+}
+
+// ---------------------------------------------------------------- abrir junto com o Windows
+// É um atalho na pasta "Inicializar" do Windows (a mesma lista que aparece no Gerenciador de Tarefas, em
+// Aplicativos de inicialização). Ele abre o app com --bandeja: sem a janela do painel, só o ícone perto do relógio.
+// Só para testes: STREAMBEATS_INICIO aponta pra outra pasta (sem isso, um app de teste nunca mexe na de verdade).
+const NOME_ATALHO_INICIO = 'StreamBeats - TwitchSongRequest.lnk';
+const CHAVE_INICIO_APROVADO = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\StartupFolder';
+const pastaInicioDoWindows = () => path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
+const pastaInicio = () => process.env.STREAMBEATS_INICIO || pastaInicioDoWindows();
+const atalhoInicio = () => path.join(pastaInicio(), NOME_ATALHO_INICIO);
+const inicioDisponivel = () => process.platform === 'win32'
+  && (process.env.STREAMBEATS_INICIO ? true : PORTA === 8888 && !!process.env.APPDATA);
+// o registro do Windows só sabe da pasta de inicialização de verdade
+const inicioDeVerdade = () => path.resolve(pastaInicio()).toLowerCase() === path.resolve(pastaInicioDoWindows()).toLowerCase();
+let inicioDesativado = false; // desativado no Gerenciador de Tarefas: o atalho existe, mas o Windows não abre
+let inicioConferidoEm = 0;
+
+// O que o atalho abre: o .exe com --bandeja. Rodando pelo Node, o iniciar.bat (o mesmo de sempre), que abre sem a janela preta.
+function alvoDoInicio() {
+  const pastaApp = EH_EXE ? path.dirname(process.execPath) : __dirname;
+  // se o app está usando outra pasta ou porta (testes), o atalho leva junto
+  const outraPasta = PASTA !== pastaApp;
+  const outraPorta = PORTA !== 8888;
+  if (EH_EXE) {
+    const argumentos = ['--bandeja', outraPasta && `"--pasta=${PASTA}"`, outraPorta && `--porta=${PORTA}`].filter(Boolean).join(' ');
+    return { alvo: process.execPath, argumentos, pasta: pastaApp, icone: process.execPath, janela: 1 };
+  }
+  const bat = path.join(__dirname, 'iniciar.bat');
+  const argumentos = ['-Bandeja', outraPasta && `-Pasta "${PASTA}"`, outraPorta && `-Porta ${PORTA}`].filter(Boolean).join(' ');
+  // janela 7 = minimizada: a janela preta do iniciar.bat nem chega a aparecer na tela
+  return { alvo: bat, argumentos, pasta: pastaApp, icone: path.join(__dirname, 'assets', 'streambeats.ico'), janela: 7,
+    precisa: [bat, path.join(__dirname, 'ferramentas', 'iniciar-oculto.ps1')] };
+}
+// O que identifica o atalho deste app: pasta, argumentos e ícone.
+const assinaturaInicio = (a) => [a.pasta, a.argumentos, String(a.icone || '').replace(/,-?\d+$/, '')].join('|').toLowerCase();
+
+// Lê o que está gravado num atalho do Windows (.lnk): descrição, pasta, argumentos e ícone.
+// É o formato "Shell Link" da Microsoft. Assim dá pra conferir o atalho na hora, sem abrir o PowerShell.
+function lerAtalho(arq) {
+  try {
+    const b = fs.readFileSync(arq);
+    if (b.length < 78 || b.readUInt32LE(0) !== 0x4C) return null;
+    const marcas = b.readUInt32LE(20);
+    let p = 76;
+    if (marcas & 1) p += 2 + b.readUInt16LE(p); // lista de itens do destino
+    if (marcas & 2) p += b.readUInt32LE(p); // informações do destino
+    const unicode = !!(marcas & 0x80);
+    const r = {};
+    for (const [bit, nome] of [[4, 'descricao'], [8, 'relativo'], [16, 'pasta'], [32, 'argumentos'], [64, 'icone']]) {
+      if (!(marcas & bit)) continue;
+      const fim = p + 2 + b.readUInt16LE(p) * (unicode ? 2 : 1);
+      if (fim > b.length) return null;
+      r[nome] = b.toString(unicode ? 'utf16le' : 'latin1', p + 2, fim);
+      p = fim;
+    }
+    return r;
+  } catch {
+    return null;
+  }
+}
+// O atalho existe? E é deste app (e não de outra cópia do StreamBeats em outra pasta)?
+function atalhoInicioAgora() {
+  let existe = false;
+  try { existe = fs.existsSync(atalhoInicio()); } catch { /* sem acesso à pasta */ }
+  if (!existe) return { existe: false, meu: false, lido: null };
+  const lido = lerAtalho(atalhoInicio());
+  const esperada = assinaturaInicio(alvoDoInicio());
+  // não deu pra ler o atalho: vale o que este app anotou quando criou
+  const meu = lido ? assinaturaInicio(lido) === esperada : !!cfg && cfg.inicio_alvo === esperada;
+  return { existe: true, meu, lido };
+}
+function estadoDoInicio() {
+  if (!inicioDisponivel()) return { disponivel: false, ligado: false, desativado: false };
+  const { meu } = atalhoInicioAgora();
+  // com o painel aberto, olha de novo de minuto em minuto: alguém pode ter desativado pelo Gerenciador de Tarefas
+  if (meu && Date.now() - inicioConferidoEm > 60000) conferirInicioDesativado();
+  return { disponivel: true, ligado: meu && !inicioDesativado, desativado: meu && inicioDesativado };
+}
+
+function rodarPowerShell(linhas) {
+  const codificado = Buffer.from(linhas.join('\n'), 'utf16le').toString('base64');
+  return new Promise((ok, falhou) => {
+    const p = spawn(caminhoDoPowerShell(), ['-NoProfile', '-NonInteractive', '-EncodedCommand', codificado], { windowsHide: true, stdio: 'ignore' });
+    const limite = setTimeout(() => { try { p.kill(); } catch { /* já fechou */ } }, 30000);
+    p.on('exit', (codigo) => { clearTimeout(limite); if (codigo === 0) ok(); else falhou(new Error('código ' + codigo)); });
+    p.on('error', (e) => { clearTimeout(limite); falhou(e); });
+  });
+}
+function rodarReg(argumentos) {
+  return new Promise((ok) => {
+    let saida = '';
+    const p = spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'reg.exe'), argumentos, { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    p.stdout.on('data', (d) => { saida += d; });
+    p.on('exit', (codigo) => ok({ codigo, saida }));
+    p.on('error', () => ok({ codigo: -1, saida: '' }));
+  });
+}
+// O Gerenciador de Tarefas guarda no registro se um item da inicialização foi desativado:
+// o primeiro número é par quando está ativado e ímpar quando está desativado.
+const desativadoNoRegistro = (saida) => {
+  const m = /REG_BINARY\s+([0-9a-f]{2})/i.exec(saida || '');
+  return !!m && parseInt(m[1], 16) % 2 === 1;
+};
+async function conferirInicioDesativado() {
+  inicioConferidoEm = Date.now();
+  if (!inicioDeVerdade()) { inicioDesativado = false; return; }
+  const r = await rodarReg(['query', CHAVE_INICIO_APROVADO, '/v', NOME_ATALHO_INICIO]);
+  inicioDesativado = r.codigo === 0 && desativadoNoRegistro(r.saida);
+}
+async function gravarAtalhoInicio() {
+  const a = alvoDoInicio();
+  const falta = (a.precisa || []).find((f) => !fs.existsSync(f));
+  if (falta) throw new Error(`Não achei o arquivo ${path.relative(__dirname, falta)} na pasta do app.`);
+  try { fs.mkdirSync(pastaInicio(), { recursive: true }); } catch { /* se não der, o aviso sai logo abaixo */ }
+  const criou = await rodarPowerShell([
+    '$ErrorActionPreference = "Stop"',
+    '$sh = New-Object -ComObject WScript.Shell',
+    `$l = $sh.CreateShortcut(${textoPs(atalhoInicio())})`,
+    `$l.TargetPath = ${textoPs(a.alvo)}`,
+    `$l.Arguments = ${textoPs(a.argumentos)}`,
+    `$l.WorkingDirectory = ${textoPs(a.pasta)}`,
+    `$l.IconLocation = ${textoPs(a.icone + ',0')}`,
+    `$l.WindowStyle = ${a.janela}`,
+    `$l.Description = ${textoPs(t('StreamBeats: abre junto com o Windows'))}`,
+    '$l.Save()',
+  ]).then(() => true, () => false);
+  if (!criou || !fs.existsSync(atalhoInicio())) throw new Error('O Windows não deixou criar o atalho de inicialização.');
+  cfg.inicio_alvo = assinaturaInicio(a);
+  salvarConfig();
+}
+async function ligarInicioComWindows() {
+  if (!inicioDisponivel()) {
+    throw new Error(process.platform !== 'win32' ? 'Abrir junto com o Windows só funciona no Windows.'
+      : 'Este é um app de teste (outra porta): ele não entra na inicialização do Windows.');
+  }
+  await gravarAtalhoInicio();
+  if (inicioDeVerdade()) {
+    // se o item foi desativado um dia no Gerenciador de Tarefas, o Windows continua lembrando: tira essa marca
+    await rodarReg(['delete', CHAVE_INICIO_APROVADO, '/v', NOME_ATALHO_INICIO, '/f']);
+    await conferirInicioDesativado();
+  }
+  log('🖥️ O StreamBeats vai abrir junto com o Windows. Atalho criado em: ' + pastaInicio());
+  if (inicioDesativado) return '⚠️ O atalho foi criado, mas o Windows está com o StreamBeats desativado. Abra o Gerenciador de Tarefas, vá em Aplicativos de inicialização e ative o StreamBeats.';
+  return '✅ Pronto: o StreamBeats vai abrir junto com o Windows e ficar perto do relógio.';
+}
+function desligarInicioComWindows() {
+  const { existe, meu } = inicioDisponivel() ? atalhoInicioAgora() : { existe: false, meu: false };
+  if (existe && meu) {
+    fs.rmSync(atalhoInicio(), { force: true }); // o de outra cópia do StreamBeats fica como está
+    // a marca de "desativado" que o Gerenciador de Tarefas guarda não tem mais serventia
+    if (inicioDeVerdade()) rodarReg(['delete', CHAVE_INICIO_APROVADO, '/v', NOME_ATALHO_INICIO, '/f']);
+  }
+  if (cfg.inicio_alvo) { cfg.inicio_alvo = ''; salvarConfig(); }
+  inicioDesativado = false;
+  log('🖥️ O StreamBeats não abre mais junto com o Windows.');
+  return 'O StreamBeats não abre mais junto com o Windows.';
+}
+// Ao abrir: se o app mudou de pasta (ou de nome), o atalho que ele mesmo criou ainda aponta pro lugar antigo. Refaz.
+async function conferirInicioComWindows() {
+  if (!inicioDisponivel()) return;
+  try {
+    const { existe, meu, lido } = atalhoInicioAgora();
+    const anotado = cfg.inicio_alvo;
+    if (!existe) {
+      if (anotado) { cfg.inicio_alvo = ''; salvarConfig(); } // o atalho foi apagado na mão: fica desligado
+      return;
+    }
+    if (!meu && anotado && lido && assinaturaInicio(lido) === anotado) {
+      await gravarAtalhoInicio();
+      log('🖥️ O atalho de abrir junto com o Windows foi refeito pro lugar novo do app.');
+    } else if (!meu && anotado && lido) {
+      cfg.inicio_alvo = ''; // o atalho agora é de outra cópia do StreamBeats
+      salvarConfig();
+    }
+    await conferirInicioDesativado();
+  } catch (e) {
+    log('⚠️ Não consegui conferir o atalho de abrir junto com o Windows: ' + e.message);
+  }
+}
+
 // ---------------------------------------------------------------- erros graves
 function mostrarErroFatal(mensagem) {
   log('❗ O app parou com um erro: ' + mensagem);
@@ -2866,6 +3278,11 @@ async function main() {
     for (const [arq] of Object.values(ARQUIVOS_PUBLICOS)) lerArquivo(arq);
     lerArquivo('CHANGELOG.md'); // a janela de novidades lê daqui
     lerArquivo('assets/fifine-icones.json'); // ícones do plugin do FIFINE
+    // o ícone perto do relógio acha a janela do painel pelo título e usa a imagem de 64 x 64 do .ico
+    if (!htmlDoPainel().includes(`<title>${TITULO_JANELA}</title>`) || !pngDoIcone(64) || scriptDaBandeja().length > 9000) {
+      imprimir('AUTOTESTE FALHOU: ícone da bandeja');
+      process.exit(1);
+    }
     if (process.env.STREAMBEATS_AUTOTESTE_ARQ) fs.writeFileSync(process.env.STREAMBEATS_AUTOTESTE_ARQ, 'AUTOTESTE OK ' + VERSAO);
     imprimir('AUTOTESTE OK');
     process.exit(0);
@@ -2893,6 +3310,7 @@ async function main() {
     await iniciarServidor();
   } catch (e) {
     if (e.code === 'EADDRINUSE') {
+      if (ABRIU_NA_BANDEJA) process.exit(0); // o Windows abriu, mas o app já estava aberto: não abre outra janela
       imprimir('O StreamBeats já está aberto. Abrindo o painel...');
       abrirPainel();
       setTimeout(() => process.exit(0), 1500);
@@ -2907,7 +3325,9 @@ async function main() {
     try { tokens = lerJson(ARQ_TOKENS); } catch { tokens = {}; }
   }
   log(`StreamBeats v${VERSAO} aberto. Painel: ${URL_PAINEL}`);
-  if (!process.argv.includes('--sem-janela')) abrirPainel();
+  iniciarBandeja(); // o ícone perto do relógio
+  if (ABRIU_NA_BANDEJA && TEM_BANDEJA) log('🖥️ Aberto junto com o Windows: o app fica perto do relógio. Clique no ícone pra ver o painel.');
+  else if (!process.argv.includes('--sem-janela')) abrirPainel();
   if (EH_EXE) setTimeout(() => { try { fs.rmSync(process.execPath + '.old', { force: true }); } catch { /* ainda em uso */ } }, 8000);
 
   if (spotifyConectado()) await verificarSpotify();
@@ -2918,6 +3338,7 @@ async function main() {
   setInterval(conferirLoginTwitch, 3600000); // a Twitch exige conferir o login de hora em hora (o da abertura é feito ao conectar o chat)
   setTimeout(conferirAtalhosDeck, 5000); // o app mudou de lugar? refaz os atalhos do Stream Deck
   setTimeout(conferirPluginFifine, 6000); // o app mudou de versão ou de porta? refaz o plugin do FIFINE
+  setTimeout(conferirInicioComWindows, 7000); // o app mudou de lugar? refaz o atalho de abrir junto com o Windows
   if (GITHUB_REPO) {
     setTimeout(() => procurarAtualizacao(), 10000);
     setInterval(() => procurarAtualizacao(), 6 * 3600000);
@@ -2955,5 +3376,9 @@ module.exports = {
     proximaConsultaMs, chamarSpotify: (...a) => spotify(...a), adiantarPlayer, conferirPlayerEm,
     ligarCicloParaTeste: () => { cicloLigado = true; }, get proximaConsultaEm() { return proximaConsultaEm; },
     get pausaSpotifyAte() { return pausaSpotifyAte; }, definirPausaSpotify: (t, zerar = true) => { pausaSpotifyAte = t; if (zerar) bloqueiosSeguidos = 0; },
+    // ícone perto do relógio e abrir junto com o Windows
+    scriptDaBandeja, iniciarBandeja, pararBandeja, reiniciarBandeja, get bandejaPronta() { return bandejaPronta; }, get temProcessoDaBandeja() { return !!bandeja; },
+    pngDoIcone, textoPs, lerAtalho, alvoDoInicio, assinaturaInicio, atalhoInicio, estadoDoInicio, desativadoNoRegistro,
+    ligarInicioComWindows, desligarInicioComWindows, conferirInicioComWindows, definirInicioDesativado: (v) => { inicioDesativado = !!v; },
   },
 };

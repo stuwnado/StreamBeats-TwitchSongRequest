@@ -982,6 +982,14 @@
             <summary class="bloco-titulo"><i class="ic" data-ic="download"></i>Atualizações<i class="ic seta" data-ic="seta"></i></summary>
             <div class="corpo" id="atualizacoesCorpo"></div>
           </details>
+
+          <details class="bloco" open id="secInicio">
+            <summary class="bloco-titulo"><i class="ic" data-ic="power"></i>Abrir com o Windows<i class="ic seta" data-ic="seta"></i></summary>
+            <div class="corpo">
+              <label class="check"><input type="checkbox" id="inicioWindows"><span>Abrir o StreamBeats junto com o Windows<small>Ele abre sozinho quando você liga o PC, sem janela: fica só o ícone perto do relógio.</small></span></label>
+              <small class="dica" id="inicioDica"></small>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -1011,7 +1019,7 @@
               <ul class="passos">
                 <li>Os cartões do canto esquerdo mostram a Twitch e o Spotify (verde, amarelo, cinza ou vermelho). Clique num deles pra conferir a conexão; se o login não valer mais, abre a Sincronização.</li>
                 <li>O Spotify precisa ser <b>Premium</b> e estar tocando no PC. Dê play numa playlist antes da live: quando os pedidos acabam, o Spotify volta pra ela sozinho.</li>
-                <li><b>Fechar esta janela não desliga o app.</b> Os pedidos continuam funcionando. Pra ver o painel de novo, abra o app outra vez. Pra desligar de verdade: botão <b>Desligar</b>, no topo.</li>
+                <li><b>Fechar esta janela não desliga o app.</b> Os pedidos continuam funcionando. Pra ver o painel de novo, clique no ícone do StreamBeats perto do relógio (ou abra o app outra vez). Pra desligar de verdade: botão <b>Desligar</b>, no topo.</li>
                 <li>A fila fica salva: se o app fechar ou o PC reiniciar, os pedidos continuam lá.</li>
                 <li>Deu algum problema? O arquivo <code>registro.log</code> nesta pasta guarda tudo que aconteceu: <code id="pasta"></code></li>
                 <li>Também dá pra mostrar a música no OBS com o arquivo <code>tocando_agora.txt</code>, na mesma pasta.</li>
@@ -1414,6 +1422,33 @@ $('#overlayDireita').onchange = () => desenharOverlayLinks();
 $('#btAtualizacao').onclick = () => { irPara('config'); $('#secAtualizacoes').open = true; $('#secAtualizacoes').scrollIntoView({ block: 'nearest' }); };
 $('#criarAtalhos').onclick = () => { toast('Criando os atalhos...'); acao('criar-atalhos'); };
 $('#instalarFifine').onclick = () => { acao('instalar-fifine'); };
+// ------------------------------------------------ abrir junto com o Windows
+// Não é uma configuração guardada: mostra o que está valendo no Windows agora (o atalho na pasta de inicialização).
+let inicioMudando = false;
+function desenharInicio(e) {
+  if (!e.inicio || inicioMudando) return;
+  const noWindows = !!(e.deck && e.deck.windows);
+  if (!mudou('inicio', [e.inicio, e.bandeja, noWindows])) return;
+  const cx = $('#inicioWindows');
+  cx.checked = e.inicio.ligado;
+  cx.disabled = !e.inicio.disponivel;
+  $('#inicioDica').textContent = !e.inicio.disponivel
+    ? (noWindows ? 'Este é um app de teste: ele não entra na inicialização do Windows.' : 'Esta opção só funciona no Windows.')
+    : e.inicio.desativado ? '⚠️ O Windows está com o StreamBeats desativado na inicialização. Marque de novo pra ativar.'
+    : e.bandeja ? 'O StreamBeats fica num ícone perto do relógio. Clique nele pra ver o painel; com o botão direito dá pra desligar o app.' : '';
+}
+$('#inicioWindows').onchange = async (ev) => {
+  const cx = ev.target;
+  inicioMudando = true; // enquanto o Windows cria o atalho, o painel não desfaz o clique
+  cx.disabled = true;
+  try {
+    await api('/api/acao', { tipo: 'inicio-windows', ligar: cx.checked });
+  } finally {
+    inicioMudando = false;
+    delete ultimos.inicio; // se não deu certo, a caixinha volta pro que está valendo de verdade
+    atualizar();
+  }
+};
 $('#listaDeck').onclick = (e) => {
   const b = e.target.closest('[data-deck]');
   if (!b) return;
@@ -1869,6 +1904,7 @@ function desenhar() {
     $('#criarAtalhos').disabled = !e.deck.windows;
     $('#instalarFifine').disabled = !e.deck.windows;
   }
+  desenharInicio(e);
 
   desenharLives(e);
   $('#histDica').textContent = conectado && !e.podeCriarPlaylist

@@ -69,6 +69,7 @@ Guarda los últimos 3 directos. Elige uno y crea la playlist en Spotify con un c
 - Aprobación manual de pedidos (opcional)
 - `!volume`, `!earrape`, `!furarfila` y `!repeat` desde el chat
 - Se actualiza solo, con verificación de firma
+- Se abre junto con Windows (opcional) y queda en un ícono junto al reloj
 - Panel y respuestas del bot en español, inglés o portugués
 
 ## Primeros pasos

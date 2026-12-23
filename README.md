@@ -69,6 +69,7 @@ Guarda as 3 últimas lives. Escolha uma e crie a playlist no Spotify com um cliq
 - Aprovação manual dos pedidos (opcional)
 - `!volume`, `!earrape`, `!furarfila` e `!repeat` pelo chat
 - Atualiza sozinho, com conferência de assinatura
+- Abre junto com o Windows (opcional) e fica num ícone perto do relógio
 - Painel e respostas do bot em português, inglês ou espanhol
 
 ## Começando

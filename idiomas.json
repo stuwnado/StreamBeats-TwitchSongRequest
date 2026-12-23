@@ -941,13 +941,13 @@
    "Cerrar esta ventana no apaga la app."
   ],
   [
-   "Os pedidos continuam funcionando. Pra ver o painel de novo, abra o app outra vez. Pra desligar de verdade: botão",
-   "Requests keep working. To see the panel again, open the app again. To really shut it down: the",
-   "Los pedidos siguen funcionando. Para ver el panel otra vez, abre la app de nuevo. Para apagarla de verdad: botón"
+   "Os pedidos continuam funcionando. Pra ver o painel de novo, clique no ícone do StreamBeats perto do relógio (ou abra o app outra vez). Pra desligar de verdade: botão",
+   "Requests keep working. To see the panel again, click the StreamBeats icon next to the clock (or open the app again). To really shut it down: the",
+   "Los pedidos siguen funcionando. Para ver el panel otra vez, haz clic en el ícono de StreamBeats junto al reloj (o abre la app de nuevo). Para apagarla de verdad: botón"
   ],
   [
    ", no topo.",
-   "button, at the top.",
+   " button, at the top.",
    ", arriba."
   ],
   [
@@ -2634,6 +2634,131 @@
    "✅ Conta do canal conectada. Escolha os custos e clique em \"Criar recompensas na Twitch\".",
    "✅ Channel account connected. Pick the costs and click \"Create rewards on Twitch\".",
    "✅ Cuenta del canal conectada. Elige los costos y haz clic en \"Crear recompensas en Twitch\"."
+  ],
+  [
+   "Abrir com o Windows",
+   "Start with Windows",
+   "Abrir con Windows"
+  ],
+  [
+   "Abrir o StreamBeats junto com o Windows",
+   "Open StreamBeats when Windows starts",
+   "Abrir StreamBeats junto con Windows"
+  ],
+  [
+   "Ele abre sozinho quando você liga o PC, sem janela: fica só o ícone perto do relógio.",
+   "It opens by itself when you turn on the PC, with no window: just the icon next to the clock.",
+   "Se abre solo al encender la PC, sin ventana: solo queda el ícono junto al reloj."
+  ],
+  [
+   "O StreamBeats fica num ícone perto do relógio. Clique nele pra ver o painel; com o botão direito dá pra desligar o app.",
+   "StreamBeats stays in an icon next to the clock. Click it to see the panel; right-click it to shut the app down.",
+   "StreamBeats queda en un ícono junto al reloj. Haz clic en él para ver el panel; con el botón derecho puedes apagar la app."
+  ],
+  [
+   "⚠️ O Windows está com o StreamBeats desativado na inicialização. Marque de novo pra ativar.",
+   "⚠️ Windows has StreamBeats disabled at startup. Check the box again to enable it.",
+   "⚠️ Windows tiene StreamBeats desactivado en el inicio. Márcalo de nuevo para activarlo."
+  ],
+  [
+   "Este é um app de teste: ele não entra na inicialização do Windows.",
+   "This is a test app: it isn't added to Windows startup.",
+   "Esta es una app de prueba: no entra en el inicio de Windows."
+  ],
+  [
+   "Esta opção só funciona no Windows.",
+   "This option only works on Windows.",
+   "Esta opción solo funciona en Windows."
+  ],
+  [
+   "Abrir o painel",
+   "Open the panel",
+   "Abrir el panel"
+  ],
+  [
+   "Desligar o StreamBeats",
+   "Shut down StreamBeats",
+   "Apagar StreamBeats"
+  ],
+  [
+   "StreamBeats: abre junto com o Windows",
+   "StreamBeats: opens when Windows starts",
+   "StreamBeats: se abre junto con Windows"
+  ],
+  [
+   "✅ Pronto: o StreamBeats vai abrir junto com o Windows e ficar perto do relógio.",
+   "✅ Done: StreamBeats will open when Windows starts and stay next to the clock.",
+   "✅ Listo: StreamBeats se abrirá junto con Windows y quedará junto al reloj."
+  ],
+  [
+   "O StreamBeats não abre mais junto com o Windows.",
+   "StreamBeats no longer opens when Windows starts.",
+   "StreamBeats ya no se abre junto con Windows."
+  ],
+  [
+   "⚠️ O atalho foi criado, mas o Windows está com o StreamBeats desativado. Abra o Gerenciador de Tarefas, vá em Aplicativos de inicialização e ative o StreamBeats.",
+   "⚠️ The shortcut was created, but Windows has StreamBeats disabled. Open Task Manager, go to Startup apps and enable StreamBeats.",
+   "⚠️ El acceso directo se creó, pero Windows tiene StreamBeats desactivado. Abre el Administrador de tareas, ve a Aplicaciones de arranque y activa StreamBeats."
+  ],
+  [
+   "Abrir junto com o Windows só funciona no Windows.",
+   "Starting with Windows only works on Windows.",
+   "Abrir junto con Windows solo funciona en Windows."
+  ],
+  [
+   "Este é um app de teste (outra porta): ele não entra na inicialização do Windows.",
+   "This is a test app (another port): it isn't added to Windows startup.",
+   "Esta es una app de prueba (otro puerto): no entra en el inicio de Windows."
+  ],
+  [
+   "Não achei o arquivo {1} na pasta do app.",
+   "Couldn't find the file {1} in the app folder.",
+   "No encontré el archivo {1} en la carpeta de la app."
+  ],
+  [
+   "O Windows não deixou criar o atalho de inicialização.",
+   "Windows didn't allow creating the startup shortcut.",
+   "Windows no permitió crear el acceso directo de inicio."
+  ],
+  [
+   "🖥️ O StreamBeats vai abrir junto com o Windows. Atalho criado em: {1}",
+   "🖥️ StreamBeats will open when Windows starts. Shortcut created in: {1}",
+   "🖥️ StreamBeats se abrirá junto con Windows. Acceso directo creado en: {1}"
+  ],
+  [
+   "🖥️ O StreamBeats não abre mais junto com o Windows.",
+   "🖥️ StreamBeats no longer opens when Windows starts.",
+   "🖥️ StreamBeats ya no se abre junto con Windows."
+  ],
+  [
+   "🖥️ O atalho de abrir junto com o Windows foi refeito pro lugar novo do app.",
+   "🖥️ The start-with-Windows shortcut was remade for the app's new location.",
+   "🖥️ El acceso directo de abrir junto con Windows se rehízo para la nueva ubicación de la app."
+  ],
+  [
+   "⚠️ Não consegui conferir o atalho de abrir junto com o Windows: {1}",
+   "⚠️ Couldn't check the start-with-Windows shortcut: {1}",
+   "⚠️ No pude revisar el acceso directo de abrir junto con Windows: {1}"
+  ],
+  [
+   "🖥️ Aberto junto com o Windows: o app fica perto do relógio. Clique no ícone pra ver o painel.",
+   "🖥️ Opened with Windows: the app stays next to the clock. Click the icon to see the panel.",
+   "🖥️ Abierto junto con Windows: la app queda junto al reloj. Haz clic en el ícono para ver el panel."
+  ],
+  [
+   "🔌 Desligando pelo ícone perto do relógio.",
+   "🔌 Shutting down from the icon next to the clock.",
+   "🔌 Apagando desde el ícono junto al reloj."
+  ],
+  [
+   "⚠️ Não consegui mostrar o ícone do StreamBeats perto do relógio: {1}",
+   "⚠️ Couldn't show the StreamBeats icon next to the clock: {1}",
+   "⚠️ No pude mostrar el ícono de StreamBeats junto al reloj: {1}"
+  ],
+  [
+   "⚠️ Não consegui mostrar o ícone do StreamBeats perto do relógio. O app funciona normalmente: pra ver o painel, abra o app de novo.",
+   "⚠️ Couldn't show the StreamBeats icon next to the clock. The app works normally: to see the panel, open the app again.",
+   "⚠️ No pude mostrar el ícono de StreamBeats junto al reloj. La app funciona normalmente: para ver el panel, abre la app de nuevo."
   ]
  ]
 }
