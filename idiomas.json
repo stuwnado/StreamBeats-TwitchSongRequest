@@ -931,9 +931,9 @@
    "Spotify tiene que ser"
   ],
   [
-   "e estar tocando no PC. Dê play numa playlist antes da live: quando os pedidos acabam, o Spotify volta pra ela sozinho.",
-   "and playing on the PC. Start a playlist before the stream: when requests run out, Spotify goes back to it on its own.",
-   "y estar sonando en la PC. Pon una playlist antes del directo: cuando se acaban los pedidos, Spotify vuelve a ella solo."
+   ", mas não precisa estar aberto: quando chega um pedido, o app abre o Spotify e toca sozinho. Quer música entre os pedidos? Dê play numa playlist: quando eles acabam, o Spotify volta pra ela.",
+   ", but it doesn't need to be open: when a request comes in, the app opens Spotify and plays it by itself. Want music between requests? Start a playlist: when they run out, Spotify goes back to it.",
+   ", pero no hace falta que esté abierto: cuando llega un pedido, la app abre Spotify y lo pone sola. ¿Quieres música entre pedidos? Pon una playlist: cuando se acaban, Spotify vuelve a ella."
   ],
   [
    "Fechar esta janela não desliga o app.",
@@ -2759,6 +2759,216 @@
    "⚠️ Não consegui mostrar o ícone do StreamBeats perto do relógio. O app funciona normalmente: pra ver o painel, abra o app de novo.",
    "⚠️ Couldn't show the StreamBeats icon next to the clock. The app works normally: to see the panel, open the app again.",
    "⚠️ No pude mostrar el ícono de StreamBeats junto al reloj. La app funciona normalmente: para ver el panel, abre la app de nuevo."
+  ],
+  [
+   "Abrir o Spotify e dar o play sozinho",
+   "Open Spotify and press play by itself",
+   "Abrir Spotify y darle play sola"
+  ],
+  [
+   "Chegou um pedido e o Spotify está fechado ou parado? O app abre o Spotify e toca o pedido, sem você clicar em nada. Pedido do chat só liga o som com a live no ar.",
+   "A request came in and Spotify is closed or idle? The app opens Spotify and plays the request, with no clicks from you. Chat requests only start the music while the stream is live.",
+   "¿Llegó un pedido y Spotify está cerrado o detenido? La app abre Spotify y pone el pedido, sin que hagas clic en nada. Los pedidos del chat solo encienden la música con el directo al aire."
+  ],
+  [
+   "Em espera",
+   "Standby",
+   "En espera"
+  ],
+  [
+   "O Spotify está fechado ou parado. Quando chegar um pedido, o app abre e dá o play sozinho.",
+   "Spotify is closed or idle. When a request comes in, the app opens it and presses play by itself.",
+   "Spotify está cerrado o detenido. Cuando llegue un pedido, la app lo abre y le da play sola."
+  ],
+  [
+   "Peça uma música: o app abre o Spotify e dá o play sozinho.",
+   "Request a song: the app opens Spotify and presses play by itself.",
+   "Pide una canción: la app abre Spotify y le da play sola."
+  ],
+  [
+   "⚠️ O Spotify parou. No próximo pedido o app abre e dá o play.",
+   "⚠️ Spotify stopped. On the next request the app opens it and presses play.",
+   "⚠️ Spotify se detuvo. En el próximo pedido la app lo abre y le da play."
+  ],
+  [
+   "🎧 O Spotify está fechado: abrindo pra tocar o pedido...",
+   "🎧 Spotify is closed: opening it to play the request...",
+   "🎧 Spotify está cerrado: abriéndolo para poner el pedido..."
+  ],
+  [
+   "🎧 O Spotify ainda está carregando: esperando ele ficar pronto pra tocar o pedido...",
+   "🎧 Spotify is still loading: waiting for it to be ready to play the request...",
+   "🎧 Spotify todavía está cargando: esperando a que esté listo para poner el pedido..."
+  ],
+  [
+   "⚠️ O Spotify não ficou pronto a tempo. Abra o Spotify e dê play em qualquer música.",
+   "⚠️ Spotify wasn't ready in time. Open Spotify and play any song.",
+   "⚠️ Spotify no estuvo listo a tiempo. Abre Spotify y reproduce cualquier canción."
+  ],
+  [
+   "⏸️ O Spotify está pausado no meio de uma música: os pedidos tocam quando você der play.",
+   "⏸️ Spotify is paused in the middle of a song: requests play when you press play.",
+   "⏸️ Spotify está en pausa en medio de una canción: los pedidos suenan cuando le des play."
+  ],
+  [
+   "▶️ O Spotify estava parado: o app deu o play em \"{1}\"",
+   "▶️ Spotify was idle: the app pressed play on \"{1}\"",
+   "▶️ Spotify estaba detenido: la app le dio play a \"{1}\""
+  ],
+  [
+   "▶️ O Spotify estava parado: o app deu o play em \"{1}\" (pedida por {2})",
+   "▶️ Spotify was idle: the app pressed play on \"{1}\" (requested by {2})",
+   "▶️ Spotify estaba detenido: la app le dio play a \"{1}\" (pedida por {2})"
+  ],
+  [
+   "⚠️ O Spotify recusou o play ({1}). A conta precisa ser Premium.",
+   "⚠️ Spotify refused to play ({1}). The account needs to be Premium.",
+   "⚠️ Spotify rechazó el play ({1}). La cuenta tiene que ser Premium."
+  ],
+  [
+   "⚠️ Não consegui dar o play sozinho: {1}",
+   "⚠️ Couldn't press play by itself: {1}",
+   "⚠️ No pude darle play sola: {1}"
+  ],
+  [
+   "⚠️ Não consegui abrir o Spotify: {1}",
+   "⚠️ Couldn't open Spotify: {1}",
+   "⚠️ No pude abrir Spotify: {1}"
+  ],
+  [
+   "⏳ Chegou pedido, mas o app não sabe se a live está no ar. Entre na Twitch (passo 3 da Sincronização) ou dê play no Spotify.",
+   "⏳ A request came in, but the app doesn't know if the stream is live. Sign in to Twitch (Setup step 3) or press play on Spotify.",
+   "⏳ Llegó un pedido, pero la app no sabe si el directo está al aire. Inicia sesión en Twitch (paso 3 de la configuración) o dale play en Spotify."
+  ],
+  [
+   "⏳ Chegou pedido com a live fora do ar: o app dá o play sozinho quando a live começar.",
+   "⏳ A request came in while the stream isn't live: the app presses play by itself when the stream starts.",
+   "⏳ Llegó un pedido con el directo fuera del aire: la app le da play sola cuando empiece el directo."
+  ],
+  [
+   "⚠️ O Spotify parou (foi fechado?). No próximo pedido o app abre e dá o play; ou dê play você.",
+   "⚠️ Spotify stopped (was it closed?). On the next request the app opens it and presses play; or press play yourself.",
+   "⚠️ Spotify se detuvo (¿se cerró?). En el próximo pedido la app lo abre y le da play; o dale play tú."
+  ],
+  [
+   "🎧 O Spotify está parado: o app vai dar o play no pedido.",
+   "🎧 Spotify is idle: the app will press play on the request.",
+   "🎧 Spotify está detenido: la app le dará play al pedido."
+  ],
+  [
+   "✅ Spotify conectado. Ele está parado: o app abre e dá o play quando chegar um pedido.",
+   "✅ Spotify connected. It's idle: the app opens it and presses play when a request comes in.",
+   "✅ Spotify conectado. Está detenido: la app lo abre y le da play cuando llegue un pedido."
+  ],
+  [
+   "O Spotify não respondeu a tempo (internet lenta ou fora do ar).",
+   "Spotify didn't answer in time (slow internet or offline).",
+   "Spotify no respondió a tiempo (internet lento o sin conexión)."
+  ],
+  [
+   "A Twitch não respondeu a tempo (internet lenta ou fora do ar).",
+   "Twitch didn't answer in time (slow internet or offline).",
+   "Twitch no respondió a tiempo (internet lento o sin conexión)."
+  ],
+  [
+   "Erro na conexão com o chat da Twitch: {1}",
+   "Error connecting to Twitch chat: {1}",
+   "Error al conectar con el chat de Twitch: {1}"
+  ],
+  [
+   "sem internet agora",
+   "no internet right now",
+   "sin internet ahora"
+  ],
+  [
+   "⚠️ Não consegui procurar atualizações: {1}",
+   "⚠️ Couldn't check for updates: {1}",
+   "⚠️ No pude buscar actualizaciones: {1}"
+  ],
+  [
+   "⚠️ Sem conexão com o chat da Twitch (internet fora do ar?). O app continua tentando sozinho.",
+   "⚠️ No connection to Twitch chat (internet down?). The app keeps trying by itself.",
+   "⚠️ Sin conexión con el chat de Twitch (¿internet caído?). La app sigue intentando sola."
+  ],
+  [
+   "o GitHub não respondeu",
+   "GitHub didn't answer",
+   "GitHub no respondió"
+  ],
+  [
+   "⚠️ Problema com o Spotify: O Spotify não respondeu a tempo (internet lenta ou fora do ar).",
+   "⚠️ Spotify problem: Spotify didn't answer in time (slow internet or offline).",
+   "⚠️ Problema con Spotify: Spotify no respondió a tiempo (internet lento o sin conexión)."
+  ],
+  [
+   "⚠️ Problema com o Spotify: {1}",
+   "⚠️ Spotify problem: {1}",
+   "⚠️ Problema con Spotify: {1}"
+  ],
+  [
+   "🎥 Overlay aberto no OBS: o app fica sabendo na hora quando a transmissão começa.",
+   "🎥 Overlay open in OBS: the app knows right away when the stream starts.",
+   "🎥 Overlay abierto en OBS: la app sabe al instante cuando empieza la transmisión."
+  ],
+  [
+   "🔴 O OBS começou a transmitir: os pedidos do chat já podem ligar o som.",
+   "🔴 OBS started streaming: chat requests can now start the music.",
+   "🔴 OBS empezó a transmitir: los pedidos del chat ya pueden encender la música."
+  ],
+  [
+   "⏹️ O OBS parou de transmitir.",
+   "⏹️ OBS stopped streaming.",
+   "⏹️ OBS dejó de transmitir."
+  ],
+  [
+   "Você pausou a música: os pedidos tocam quando você der play.",
+   "You paused the music: requests play when you press play.",
+   "Pausaste la música: los pedidos suenan cuando le des play."
+  ],
+  [
+   "⏳ O Spotify está demorando pra ficar pronto. O app tenta de novo sozinho daqui a 1 minuto.",
+   "⏳ Spotify is taking a while to get ready. The app will try again by itself in 1 minute.",
+   "⏳ Spotify está tardando en estar listo. La app lo intenta de nuevo sola en 1 minuto."
+  ],
+  [
+   "O Spotify não está aberto neste PC. Abra o Spotify e dê play em qualquer música.",
+   "Spotify isn't open on this PC. Open Spotify and press play on any song.",
+   "Spotify no está abierto en esta PC. Abre Spotify y dale play a cualquier canción."
+  ],
+  [
+   "Abrindo...",
+   "Opening...",
+   "Abriendo..."
+  ],
+  [
+   "O app está abrindo o Spotify pra tocar o pedido.",
+   "The app is opening Spotify to play the request.",
+   "La app está abriendo Spotify para poner el pedido."
+  ],
+  [
+   "Abrindo o Spotify pra tocar o pedido...",
+   "Opening Spotify to play the request...",
+   "Abriendo Spotify para poner el pedido..."
+  ],
+  [
+   "⚠️ O Spotify aceitou o play, mas a música não começou. Dê play no Spotify (ou veja se ele mostra algum aviso).",
+   "⚠️ Spotify accepted the play command, but the song didn't start. Press play in Spotify (or check if it shows a warning).",
+   "⚠️ Spotify aceptó el play, pero la canción no empezó. Dale play en Spotify (o mira si muestra algún aviso)."
+  ],
+  [
+   "🔁 O \"repetir\" do Spotify estava ligado: o app desligou, pra música pedida não ficar voltando.",
+   "🔁 Spotify's \"repeat\" was on: the app turned it off, so the requested song doesn't keep coming back.",
+   "🔁 El \"repetir\" de Spotify estaba activado: la app lo desactivó, para que la canción pedida no vuelva una y otra vez."
+  ],
+  [
+   "⚠️ Não achei o Spotify instalado neste PC: o app só dá o play sozinho no Spotify deste computador. Dê play no Spotify e os pedidos entram sozinhos.",
+   "⚠️ Couldn't find Spotify installed on this PC: the app only presses play by itself on this computer's Spotify. Press play in Spotify and the requests go in by themselves.",
+   "⚠️ No encontré Spotify instalado en esta PC: la app solo le da play sola en el Spotify de esta computadora. Dale play en Spotify y los pedidos entran solos."
+  ],
+  [
+   "⏳ O app tenta dar o play de novo daqui a 1 minuto.",
+   "⏳ The app will try to press play again in 1 minute.",
+   "⏳ La app intenta darle play de nuevo en 1 minuto."
   ]
  ]
 }

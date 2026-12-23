@@ -70,6 +70,7 @@ Keeps your last 3 streams. Pick one and create the Spotify playlist in one click
 - `!volume`, `!earrape`, `!furarfila` and `!repeat` from chat
 - Updates itself, with signature check
 - Starts with Windows (optional) and stays in an icon next to the clock
+- Opens Spotify and presses play by itself when a request comes in
 - Panel and bot replies in English, Spanish or Portuguese
 
 ## Getting started
@@ -79,7 +80,7 @@ Keeps your last 3 streams. Pick one and create the Spotify playlist in one click
 1. Download **`StreamBeats-TwitchSongRequest.exe`** from [**Releases**](../../releases/latest) and put it in its own folder.
 2. Did Windows say "Windows protected your PC"? Click **More info → Run anyway** (the app has no paid digital signature).
 3. Follow **Setup** in the panel: Spotify, channel and, if you want, Twitch login and points. The step by step is inside.
-4. Start a playlist on Spotify. When the queue runs out, it goes back to it.
+4. That's it. On the first request, the app opens Spotify and presses play by itself. Want music between requests? Start a playlist: when the queue runs out, it goes back to it.
 
 The app opens in your Windows language. To change it, use the language button at the top of the panel.
 

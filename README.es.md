@@ -70,6 +70,7 @@ Guarda los últimos 3 directos. Elige uno y crea la playlist en Spotify con un c
 - `!volume`, `!earrape`, `!furarfila` y `!repeat` desde el chat
 - Se actualiza solo, con verificación de firma
 - Se abre junto con Windows (opcional) y queda en un ícono junto al reloj
+- Abre Spotify y le da play sola cuando llega un pedido
 - Panel y respuestas del bot en español, inglés o portugués
 
 ## Primeros pasos
@@ -79,7 +80,7 @@ Guarda los últimos 3 directos. Elige uno y crea la playlist en Spotify con un c
 1. Descarga **`StreamBeats-TwitchSongRequest.exe`** en [**Releases**](../../releases/latest) y ponlo en una carpeta propia.
 2. ¿Windows dijo "Windows protegió tu PC"? Haz clic en **Más información → Ejecutar de todas formas** (la app no tiene firma digital paga).
 3. Sigue la **configuración** en el panel: Spotify, canal y, si quieres, inicio de sesión de Twitch y puntos. El paso a paso está adentro.
-4. Pon una playlist en Spotify. Cuando se acaba la cola, vuelve a ella.
+4. Listo. En el primer pedido, la app abre Spotify y le da play sola. ¿Quieres música entre pedidos? Pon una playlist: cuando se acaba la cola, vuelve a ella.
 
 La app se abre en el idioma de tu Windows. Para cambiarlo, usa el botón de idioma arriba en el panel.
 

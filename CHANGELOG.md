@@ -2,6 +2,17 @@
 
 O que mudou em cada versão, em poucas palavras.
 
+## v1.4.1 (2026-12-23)
+
+Ligou o PC, começou a live, o chat pediu música: agora toca sem você abrir o Spotify nem clicar em nada.
+
+- Play sozinho: chegou um pedido e o Spotify está fechado ou parado? O app abre o Spotify (minimizado) e toca o pedido.
+- Pedido do chat só liga o som com a live no ar. Com o overlay no OBS, o app sabe na hora que a live começou. Pedido feito por você toca sempre.
+- Pausou no meio de uma música? O app respeita: os pedidos esperam você dar play. Fechou o Spotify? Ele só abre de novo no próximo pedido.
+- A música acabou ou foi pulada e ficou pedido esperando? O app continua sozinho no próximo.
+- Já vem ligado (Configuração → Automático). Marque ali também "Abrir o StreamBeats junto com o Windows": aí é só ligar o PC e abrir o OBS.
+- Ligou o PC antes de a internet conectar? O app conecta sozinho quando ela voltar. O cartão do Spotify fica cinza ("Em espera") quando ele está fechado: deixou de ser erro.
+
 ## v1.4.0 (2026-12-23)
 
 O app agora pode abrir junto com o Windows e ganhou um ícone perto do relógio.

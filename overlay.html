@@ -113,9 +113,28 @@ const FRASES = { en: { 'pedida por': 'requested by', 'A seguir': 'Up next' }, es
 const frase = (t) => (FRASES[idioma] && FRASES[idioma][t]) || t;
 let versaoDoApp = null;
 const VERSAO_PAGINA = '__VERSAO__'; // o app troca pela versão ao mandar a página
-async function atualizar() {
+// Dentro do OBS, o overlay conta pro app se o OBS está transmitindo. Assim o app sabe na hora que a live começou
+// (a Twitch demora um ou dois minutos pra avisar) e já pode dar o play no pedido do chat.
+let obsNoAr = null; // null = não deu pra saber (overlay fora do OBS, ou o OBS não deixa a página ver)
+function perguntarAoObs() {
   try {
-    est = await (await fetch('/overlay/estado', { cache: 'no-store' })).json();
+    if (window.obsstudio && typeof window.obsstudio.getStatus === 'function') {
+      window.obsstudio.getStatus((s) => { if (s && typeof s.streaming === 'boolean') obsNoAr = s.streaming; });
+    }
+  } catch { /* OBS antigo: fica sem saber */ }
+}
+const enderecoDoEstado = () => '/overlay/estado' + (demo ? '?demo=1' : obsNoAr === null ? '' : '?obs=' + (obsNoAr ? 1 : 0));
+// começou ou parou de transmitir: avisa o app na hora, sem esperar a próxima volta
+function avisarObs(noAr) {
+  obsNoAr = noAr;
+  if (!demo) fetch(enderecoDoEstado(), { cache: 'no-store' }).catch(() => {});
+}
+window.addEventListener('obsStreamingStarted', () => avisarObs(true));
+window.addEventListener('obsStreamingStopped', () => avisarObs(false));
+async function atualizar() {
+  perguntarAoObs();
+  try {
+    est = await (await fetch(enderecoDoEstado(), { cache: 'no-store' })).json();
     idioma = est.idioma || 'pt';
   } catch {
     est = null;
@@ -169,8 +188,21 @@ function barra() {
 }
 // Cópia do overlay guardada no OBS: se o app estiver fechado quando o OBS carregar, ela aparece e espera o app.
 if ('serviceWorker' in navigator && !demo) navigator.serviceWorker.register('/overlay-sw.js', { scope: '/overlay' }).catch(() => {});
-atualizar();
-setInterval(atualizar, 1500);
+// Dentro do OBS, a primeira pergunta ao app espera o OBS dizer se está transmitindo (no máximo 1 segundo):
+// assim o app não confunde "o OBS abriu" com "a transmissão começou" logo na chegada.
+let comecou = false;
+function comecar() {
+  if (comecou) return;
+  comecou = true;
+  atualizar();
+  setInterval(atualizar, 1500);
+}
+if (!demo && window.obsstudio && typeof window.obsstudio.getStatus === 'function') {
+  try {
+    window.obsstudio.getStatus((s) => { if (s && typeof s.streaming === 'boolean') obsNoAr = s.streaming; comecar(); });
+  } catch { /* OBS antigo: começa sem saber */ }
+  setTimeout(comecar, 1000);
+} else comecar();
 setInterval(barra, 1000);
 </script>
 </body>

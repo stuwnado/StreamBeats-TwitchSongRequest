@@ -70,6 +70,7 @@ Guarda as 3 últimas lives. Escolha uma e crie a playlist no Spotify com um cliq
 - `!volume`, `!earrape`, `!furarfila` e `!repeat` pelo chat
 - Atualiza sozinho, com conferência de assinatura
 - Abre junto com o Windows (opcional) e fica num ícone perto do relógio
+- Abre o Spotify e dá o play sozinho quando chega um pedido
 - Painel e respostas do bot em português, inglês ou espanhol
 
 ## Começando
@@ -79,7 +80,7 @@ Guarda as 3 últimas lives. Escolha uma e crie a playlist no Spotify com um cliq
 1. Baixe o **`StreamBeats-TwitchSongRequest.exe`** em [**Releases**](../../releases/latest) e coloque numa pasta própria.
 2. O Windows avisou "O Windows protegeu o computador"? Clique em **Mais informações → Executar assim mesmo** (o app não tem assinatura digital paga).
 3. Siga a **Sincronização** no painel: Spotify, canal e, se quiser, login da Twitch e pontos. O passo a passo está lá dentro.
-4. Dê play numa playlist no Spotify. Quando a fila acaba, ele volta pra ela.
+4. Pronto. No primeiro pedido, o app abre o Spotify e dá o play sozinho. Quer música entre os pedidos? Dê play numa playlist: quando a fila acaba, ele volta pra ela.
 
 <p align="center"><img src="docs/sincronizacao.png" width="640" alt="Sincronização pronta: Spotify, canal e chat conectados"></p>
 

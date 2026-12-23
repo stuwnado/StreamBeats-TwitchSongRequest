@@ -17,7 +17,7 @@ Roda no PC dele, de graça, sem limite de pedidos e sem mandar dados para sites 
 - **Overlay pro OBS**, com capa, nome, barra de tempo, quem pediu e as próximas músicas.
 - **Controles do Spotify no painel:** voltar, play/pausa, pular e volume.
 - **Stream Deck**: plugin pronto pro FIFINE (AmpliGame D6) e um atalho pra cada comando pra Elgato e outros.
-- **Status sempre à vista:** dois cartões no canto mostram a Twitch (ao vivo, offline, desconectada) e o Spotify (tocando, pausado, desconectado).
+- **Status sempre à vista:** dois cartões no canto mostram a Twitch (ao vivo, offline, desconectada) e o Spotify (tocando, pausado, em espera, desconectado).
 - **Histórico das 3 últimas lives**, com botão pra criar uma playlist no Spotify com as músicas da live que você escolher.
 - A fila fica **salva no PC**, e o app roda **sem janela preta**.
 - **Abre junto com o Windows** (se você quiser) e fica num **ícone perto do relógio**.
@@ -55,11 +55,11 @@ Enquanto falta fazer, cada passo mostra uma etiqueta vermelha (obrigatório) ou 
 
 Tudo salva sozinho. Depois de sincronizado, o quadro vira uma linha só.
 
-**Antes da live:** abra o Spotify e dê play numa playlist. Quando os pedidos acabam, o Spotify volta pra ela sozinho.
+**Antes da live:** não precisa fazer nada. Quando chega o primeiro pedido, o app abre o Spotify e dá o play sozinho (veja "Play sozinho" mais abaixo). Quer música tocando entre os pedidos? Dê play numa playlist: quando os pedidos acabam, o Spotify volta pra ela sozinho.
 
 - **Fechar o painel não desliga o app.** Os pedidos continuam funcionando. Pra ver o painel de novo, clique no ícone do StreamBeats perto do relógio (ou abra o app outra vez).
 - **Para desligar de verdade:** botão **Desligar**, no topo do painel. Ou clique com o botão direito no ícone perto do relógio e escolha **Desligar o StreamBeats**.
-- **Status no canto esquerdo:** o cartão da Twitch fica verde (ao vivo), cinza (offline, lendo o chat) ou vermelho (desconectado). O do Spotify fica verde (tocando), amarelo (pausado) ou vermelho (fechado ou desconectado). Clique num deles pra conferir a conexão. Se o login não valer mais, abre a Sincronização. Pra saber se a live está no ar, o app precisa do passo 3 (entrar na Twitch).
+- **Status no canto esquerdo:** o cartão da Twitch fica verde (ao vivo), cinza (offline, lendo o chat) ou vermelho (desconectado). O do Spotify fica verde (tocando), amarelo (pausado), cinza (em espera: fechado ou parado, o app dá o play no próximo pedido) ou vermelho (desconectado). Clique num deles pra conferir a conexão. Se o login não valer mais, abre a Sincronização. Pra saber se a live está no ar, o app precisa do passo 3 (entrar na Twitch).
 - **A janela tem tamanho fixo** (900 × 650). Se alguém puxar a borda, ela volta sozinha pro tamanho certo.
 - **Idioma:** o botão com o globo, no topo do painel, troca entre português, inglês e espanhol. As respostas do bot no chat seguem o mesmo idioma. No **Automático**, o app usa o idioma do Windows.
 - **Novidades:** quando o app abre numa versão nova, aparece uma vez uma janela com o que mudou. É só clicar em **Entendi**.
@@ -142,11 +142,29 @@ Enquanto o app está aberto, o ícone do StreamBeats fica perto do relógio do W
 - **Botão direito** mostra **Abrir o painel** e **Desligar o StreamBeats**.
 - Não achou o ícone? Clique na **setinha (^)** ao lado do relógio: o Windows guarda os ícones novos ali. Dá pra arrastar o do StreamBeats pra fora, pra ele ficar sempre à vista.
 
-Pra o app abrir sozinho quando você liga o PC, marque **Configuração → Abrir com o Windows**. Ele abre sem janela, só com o ícone perto do relógio, e já fica pronto pra receber pedidos.
+Pra o app abrir sozinho quando você liga o PC, marque **Configuração → Automático → Abrir o StreamBeats junto com o Windows**. Ele abre sem janela, só com o ícone perto do relógio, e já fica pronto pra receber pedidos.
 
 - Pra parar, é só desmarcar a caixinha. Também dá pra desativar pelo Gerenciador de Tarefas do Windows, em **Aplicativos de inicialização**.
 - O app cria um atalho na pasta **Inicializar** do Windows. Se você mudar o app de pasta, abra ele uma vez: o atalho é refeito sozinho.
-- O Spotify não abre junto. Antes da live, abra o Spotify e dê play numa playlist, como sempre.
+- O Spotify não precisa abrir junto: no primeiro pedido, o app abre ele e dá o play (veja abaixo).
+
+## Play sozinho
+
+O Spotify só aceita pedidos se já estiver tocando alguma coisa. Por isso, quando chega um pedido e ele está fechado ou parado, o app abre o Spotify (minimizado, sem tomar a tela) e dá o play no primeiro pedido da fila. Junto com "Abrir com o Windows", fica assim: ligou o PC, abriu o OBS, começou a live, e o chat já pode pedir música. Sem clicar em nada.
+
+- **Pedido do chat só liga o som com a live no ar.** Assim a música não começa sozinha quando você não está (o app fica aberto o dia todo). Se alguém pedir com a live fora do ar, o pedido fica na fila; se a live começar em até 10 minutos, ele toca sozinho. Pedido feito por você, no painel ou no chat, toca sempre.
+- **O app sabe que a live começou de dois jeitos:** pelo overlay no OBS (na hora em que você clica em Iniciar transmissão) e pela Twitch (que demora um ou dois minutos pra avisar, e precisa do login do passo 3). Quando você para a transmissão no OBS, o app também fica sabendo na hora.
+- **Pausou no meio de uma música durante a live? O app respeita.** Os pedidos esperam você dar play (no Spotify ou no botão de play do painel). Música parada no começo ou no fim não conta como pausa.
+- **A música acabou (ou foi pulada no Spotify) e ficou pedido esperando?** O app continua sozinho no próximo, sem esperar outro pedido.
+- **Fechou o Spotify no meio da live?** O app não abre de novo por conta própria. Ele abre quando chegar o próximo pedido (ou se um pedido tinha acabado de chegar), ou quando você der play pelo painel.
+- **O Spotify demorou pra abrir?** O app espera e tenta de novo sozinho, de minuto em minuto (até 3 vezes). Enquanto isso, o cartão do Spotify no painel mostra "Abrindo...".
+- **Só toca no Spotify deste PC**, nunca no celular ou em outro aparelho da conta.
+- **Não tem o Spotify instalado neste PC** (ouve pelo navegador, pelo celular ou em outro computador)? O app não tenta abrir nada: dê play no Spotify e os pedidos entram sozinhos, como sempre.
+- **"Repetir" ligado no Spotify?** Quando é o app que dá o play, ele desliga o repetir (senão a música pedida ficaria voltando sem parar). Depois é só ligar de novo na sua playlist.
+- **O Spotify aceitou o play e a música não começou?** O app tenta mais uma vez e avisa no registro, sem ficar insistindo.
+- **Quer silêncio?** Pause a música: o app respeita a pausa. Fechar os pedidos (botão no topo do painel) também ajuda, mas mods e pontos do canal continuam podendo pedir.
+- Quando os pedidos acabam, o Spotify para ou segue com músicas parecidas (depende da "Reprodução automática" nas configurações do Spotify). Se preferir escolher a música de fundo, dê play numa playlist: os pedidos entram no meio e depois o Spotify volta pra ela.
+- Pra desligar: **Configuração → Automático → Abrir o Spotify e dar o play sozinho**.
 
 ## Atualizações (para quem publica o app no GitHub)
 

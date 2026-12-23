@@ -17,13 +17,14 @@ const tls = require('tls');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 const { exec, spawn } = require('child_process');
 
 let sea = null;
 try { sea = require('node:sea'); } catch { /* Node antigo */ }
 const EH_EXE = !!(sea && sea.isSea && sea.isSea());
 
-const VERSAO = '1.4.0';
+const VERSAO = '1.4.1';
 // Repositório do GitHub de onde o app baixa atualizações ("usuario/repositorio").
 // Vazio = atualização automática desligada.
 const GITHUB_REPO = 'stuwnado/StreamBeats-TwitchSongRequest';
@@ -77,6 +78,23 @@ const INTERVALO_PAUSADO_MS = 20000; // pausado ou sem aparelho ativo
 const INTERVALO_TOCANDO_OFFLINE_MS = 60000; // tocando com a live fora do ar
 const INTERVALO_PAUSADO_OFFLINE_MS = 120000; // pausado com a live fora do ar
 const ESPERAS_BLOQUEIO_SEG = [60, 120, 300, 600, 900]; // bloqueio sem prazo do Spotify: espera cada vez mais
+// Play sozinho (chegou pedido e o Spotify está parado): tempos em ms
+const TEMPOS_PLAY = {
+  esperaAbrir: 60000, // quanto esperar o Spotify aparecer como aparelho depois de aberto
+  passo: 3000, // de quanto em quanto tempo confere se ele já apareceu
+  pedidoEspera: 10 * 60000, // pedido do chat que chegou sem ninguém por perto: vale por 10 minutos
+  obsPresente: 20000, // o overlay pergunta a cada 1,5 s: sem perguntar há 20 s, o OBS foi fechado
+  presencaSome: 15 * 60000, // live fora do ar e OBS parado há 15 minutos: o streamer foi embora
+  margemPresenca: 2 * 60000, // pausou até 2 minutos antes de a live aparecer: ainda conta como pausa da live
+  pausaNaLive: 4 * 3600000, // pausa durante a live: respeitada por até 4 horas
+  pausaSemLive: 30 * 60000, // pausa com a live fora do ar: respeitada por meia hora
+  continuar: 5 * 60000, // a música parou com pedido esperando: o app continua sozinho se viu música tocando nos últimos 5 minutos
+  continuarEspera: 4000, // espera um pouco antes (na troca de música o Spotify aparece parado por um instante)
+  novaTentativa: 60000, // o Spotify não ficou pronto a tempo: tenta de novo daqui a 1 minuto (até 3 vezes)
+  conferirLive: 20000, // com pedido esperando, confere se a live começou de 20 em 20 s (a Twitch demora a avisar)
+  obsParou: 5 * 60000, // o OBS avisou que parou de transmitir: por 5 minutos o "ao vivo" da Twitch (que demora a mudar) não vale
+  semTocar: 10 * 60000, // o Spotify aceitou o play e a música não começou: o app para de insistir por 10 minutos
+};
 const TIPOS_RECOMPENSA = ['pedido', 'prioridade', 'earrape'];
 const NOMES_RECOMPENSA = { pedido: 'Pedir música', prioridade: 'Furar fila', earrape: 'Earrape' };
 // Comandos com permissão editável e quem pode usar (fora os mods) quando o app é instalado.
@@ -114,6 +132,7 @@ const CONFIG_PADRAO = {
   aprovar_pedidos: false,
   esconder_overlay_pausado: true,
   pedidos_abertos: true, // fica salvo: se o app reiniciar, os pedidos continuam abertos ou fechados como estavam
+  tocar_sozinho: true, // chegou pedido e o Spotify está parado: o app abre o Spotify (se preciso) e dá o play
   palavras_bloqueadas: [],
   palavras_alerta: [],
   usuarios_bloqueados: [],
@@ -234,7 +253,8 @@ async function buscarComTempo(url, opcoes, quem) {
   try {
     return await fetch(url, { ...opcoes, signal: AbortSignal.timeout(TEMPO_LIMITE_API_MS) });
   } catch (e) {
-    if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+    // demorou demais, ou nem saiu do PC (sem internet: o Node avisa "fetch failed")
+    if (e && (e.name === 'TimeoutError' || e.name === 'AbortError' || (e.name === 'TypeError' && /fetch failed/i.test(e.message)))) {
       const erro = new Error(`${quem} não respondeu a tempo (internet lenta ou fora do ar).`);
       erro.semResposta = true;
       throw erro;
@@ -407,7 +427,7 @@ function normalizarConfig(c) {
   if (!/^[0-9a-f]{32}$/i.test(n.spotify_client_id)) n.spotify_client_id = '';
   n.twitch_client_id = String(n.twitch_client_id || '').trim();
   if (!/^[0-9a-z]{20,40}$/i.test(n.twitch_client_id)) n.twitch_client_id = '';
-  for (const k of ['responder_no_chat', 'bloquear_explicitas', 'somente_subs_e_vips', 'aprovar_pedidos', 'esconder_overlay_pausado', 'pedidos_abertos']) n[k] = !!n[k];
+  for (const k of ['responder_no_chat', 'bloquear_explicitas', 'somente_subs_e_vips', 'aprovar_pedidos', 'esconder_overlay_pausado', 'pedidos_abertos', 'tocar_sozinho']) n[k] = !!n[k];
   n.idioma = IDIOMAS.includes(n.idioma) ? n.idioma : 'auto';
   n.inicio_alvo = String(n.inicio_alvo || '').slice(0, 2000);
   const P = CONFIG_PADRAO; // valor inválido volta pro padrão
@@ -767,7 +787,8 @@ async function buscarMusica(texto) {
   const id = extrairIdSpotify(texto);
   if (id) {
     try {
-      return await spotify('GET', '/tracks/' + id, { params: { market: 'from_token' } });
+      const achada = await spotify('GET', '/tracks/' + id, { params: { market: 'from_token' } });
+      return achada && achada.is_playable === false ? null : achada; // não toca no país da conta: é como se não existisse
     } catch (e) {
       if (e.status === 404 || e.status === 400) return null;
       throw e;
@@ -873,7 +894,8 @@ async function alimentarSpotify(agora) {
   } catch (e) {
     if (e.status === 404) {
       estado.spotify.aparelho = null;
-      log('⚠️ Nenhum aparelho do Spotify está ativo. Abra o Spotify e dê play em qualquer música.');
+      estado.player = null; // o que o app achava que estava tocando já parou
+      log(cfg.tocar_sozinho ? '⚠️ O Spotify parou (foi fechado?). No próximo pedido o app abre e dá o play; ou dê play você.' : '⚠️ Nenhum aparelho do Spotify está ativo. Abra o Spotify e dê play em qualquer música.');
     } else if (e.status === 403) {
       log('⚠️ O Spotify recusou adicionar na fila (' + e.message + '). A conta precisa ser Premium.');
     } else if (!e.semLogin) {
@@ -883,6 +905,444 @@ async function alimentarSpotify(agora) {
   } finally {
     alimentando = false;
   }
+}
+
+// ---------------------------------------------------------------- play sozinho
+// O Spotify só aceita música na fila dele se já estiver tocando alguma coisa. Então, quando chega um pedido e
+// o Spotify está parado (fechado, ou aberto sem tocar nada), o app abre o Spotify (se preciso) e dá o play no
+// primeiro pedido da fila: o streamer não precisa abrir o Spotify nem clicar em nada. Dois cuidados:
+// - se o streamer pausou a música no meio (durante a live), o app respeita e não mexe;
+// - pedido do chat só liga o som com o streamer por perto (live no ar ou OBS transmitindo). Com o app abrindo
+//   junto com o Windows, ninguém quer o Spotify tocando sozinho de madrugada por causa do chat.
+let overlayVistoEm = 0; // última vez que o overlay perguntou o estado (o OBS está aberto)
+let obsNoArEm = 0; // última vez que o overlay contou que o OBS está transmitindo
+let obsSabeEm = 0; // última vez que o overlay soube dizer se o OBS transmite ou não
+let presencaDesde = 0; // desde quando o streamer está por perto
+let presencaVistaEm = 0;
+let tocouEm = 0; // última vez que o app viu o Spotify tocando (zera quando o app abre)
+let pedidoEsperando = 0; // quando chegou um pedido do chat sem o streamer por perto (0 = nenhum)
+let dandoPlay = false;
+let abrindoSpotify = false; // o app está esperando o Spotify abrir/ficar pronto (o painel mostra)
+let avisouPausa = 0; // pra não repetir o aviso de "está pausado" a cada pedido
+let pausaVistaEm = 0; // quando o app conferiu que o streamer pausou de propósito (por 20 s não pergunta de novo)
+let pausaDe = 0; // o "tocouEm" de quando o app viu a música pausada no meio: a pausa vale até ele ver tocar de novo
+let confirmarEm = 0; // chegou pedido com o app achando que estava tocando: a próxima conferência confirma (0 = nada)
+let confirmarDoStreamer = false; // ...e esse pedido era do próprio streamer (vale mesmo com a live fora do ar)
+let obsParouEm = 0; // quando o overlay contou que o OBS parou de transmitir
+let playsSemTocar = 0; // plays que o app deu sem ver a música começar depois (o Spotify aceitou, mas não tocou)
+let playDoApp = { uri: null, em: 0, repetirVisto: true }; // o último play que o app deu
+let avisouSemTocar = 0;
+let avisouSemSpotify = 0;
+let idDestePc = null; // o Spotify deste PC, quando o app já teve certeza de qual é (pelo nome, ou porque apareceu depois de aberto)
+const recente = (quando, ms) => quando > 0 && Date.now() - quando < ms;
+const obsTransmitindo = () => recente(obsNoArEm, TEMPOS_PLAY.obsPresente);
+const obsSabe = () => recente(obsSabeEm, TEMPOS_PLAY.obsPresente);
+// O streamer está por perto? A Twitch diz que a live está no ar, ou o OBS está transmitindo (o overlay conta, e
+// na hora: a Twitch demora um ou dois minutos pra avisar). Sem login da Twitch e sem o OBS saber dizer (outro
+// programa de live), vale o overlay aberto.
+// Se o OBS acabou de contar que parou de transmitir, o "ao vivo" da Twitch não vale por uns minutos: ela demora
+// um ou dois minutos pra perceber que a live acabou, e nesse meio tempo o chat não deve religar o som.
+const streamerPorPerto = () => (estado.aoVivo === true && !recente(obsParouEm, TEMPOS_PLAY.obsParou)) || obsTransmitindo()
+  || (estado.aoVivo === null && !obsSabe() && recente(overlayVistoEm, TEMPOS_PLAY.obsPresente));
+function marcarPresenca() {
+  const agora = Date.now();
+  if (!presencaDesde || agora - presencaVistaEm > TEMPOS_PLAY.presencaSome) presencaDesde = agora;
+  presencaVistaEm = agora;
+}
+// O overlay perguntou o estado (ele pergunta de 1,5 em 1,5 s). obs: '1' = o OBS está transmitindo,
+// '0' = não está, outra coisa = não deu pra saber (overlay fora do OBS, ou cópia antiga).
+function overlayPerguntou(obs) {
+  const agora = Date.now();
+  const estava = streamerPorPerto();
+  overlayVistoEm = agora;
+  if (obs === '1' || obs === '0') {
+    if (!recente(obsSabeEm, 60 * 60000)) log('🎥 Overlay aberto no OBS: o app fica sabendo na hora quando a transmissão começa.');
+    obsSabeEm = agora;
+  }
+  if (obs === '1') {
+    if (!recente(obsNoArEm, 10 * 60000)) log('🔴 O OBS começou a transmitir: os pedidos do chat já podem ligar o som.');
+    obsNoArEm = agora;
+    obsParouEm = 0;
+  } else if (obs === '0') {
+    if (recente(obsNoArEm, 10 * 60000)) { log('⏹️ O OBS parou de transmitir.'); obsParouEm = agora; }
+    obsNoArEm = 0; // parou de transmitir: vale na hora
+  }
+  if (!streamerPorPerto()) return;
+  marcarPresenca();
+  if (!estava) presencaChegou(); // pedido do chat que estava esperando a live
+}
+
+function caminhoDoSpotify() {
+  if (process.platform !== 'win32') return null;
+  const existe = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+  return [
+    path.join(process.env.APPDATA || '', 'Spotify', 'Spotify.exe'), // instalado pelo site do Spotify
+    path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WindowsApps', 'Spotify.exe'), // instalado pela Microsoft Store
+  ].find(existe) || null;
+}
+// O Windows sabe abrir o endereço "spotify:"? Se não souber (Spotify não instalado neste PC), pedir pra abrir
+// faria o Windows mostrar uma janela perguntando "com qual app abrir?".
+let windowsAbreSpotify = function () {
+  return new Promise((resolve) => {
+    exec('reg query HKCR\\spotify /ve', { windowsHide: true, timeout: 8000 }, (erro) => resolve(!erro));
+  });
+};
+// Abre o Spotify sem tomar a tela: minimizado (é assim que o próprio Spotify abre junto com o Windows).
+// Devolve false se o Spotify não está instalado neste PC (não tem o que abrir).
+let abrirSpotify = async function () {
+  // pelo jeito do Windows (o endereço "spotify:"): serve pra qualquer instalação, mas a janela pode aparecer
+  const peloWindows = () => exec('start "" /min spotify:', { windowsHide: true }, (e) => { if (e) log('⚠️ Não consegui abrir o Spotify: ' + e.message); });
+  const exe = caminhoDoSpotify();
+  if (exe) {
+    try {
+      const p = spawn(exe, ['--minimized'], { detached: true, stdio: 'ignore' });
+      p.on('error', () => peloWindows()); // não abriu pelo arquivo: tenta pelo jeito do Windows
+      p.unref();
+    } catch {
+      peloWindows(); // alguns erros o Windows devolve na hora (não pelo aviso de erro): o plano B é o mesmo
+    }
+    return true;
+  }
+  if (process.platform === 'win32') {
+    if (!(await windowsAbreSpotify())) return false;
+    peloWindows();
+  } else if (process.platform === 'darwin') exec('open -g -j -a Spotify');
+  else exec('spotify >/dev/null 2>&1 &');
+  return true;
+};
+// O programa do Spotify já está aberto neste PC? (aberto, mas sem aparecer como aparelho = ainda está carregando)
+let spotifyAbertoNoPc = function () {
+  return new Promise((resolve) => {
+    const win = process.platform === 'win32';
+    exec(win ? 'tasklist /FI "IMAGENAME eq Spotify.exe" /NH' : 'pgrep -ix spotify', { windowsHide: true, timeout: 8000 },
+      (erro, saida) => resolve(win ? /spotify\.exe/i.test(String(saida || '')) : !erro && !!String(saida || '').trim()));
+  });
+};
+
+async function aparelhosDoSpotify() {
+  const d = await spotify('GET', '/me/player/devices');
+  return (d && Array.isArray(d.devices) ? d.devices : []).filter((a) => a && a.id && !a.is_restricted);
+}
+// O aparelho certo é o Spotify deste PC (é o som dele que vai pra live): nunca o celular ou outro aparelho da conta.
+// 1º pelo nome do computador; 2º o que apareceu depois que o app abriu o Spotify; 3º o único computador da lista.
+function nomesDestePc() {
+  const nomes = [os.hostname(), process.env.COMPUTERNAME].filter(Boolean).map((n) => String(n).toLowerCase());
+  return new Set([...nomes, ...nomes.map((n) => n.slice(0, 15))]); // em alguns lugares o Windows corta o nome em 15 letras
+}
+function escolherAparelho(aparelhos, abertoAqui, idsDeAntes) {
+  const pcs = aparelhos.filter((a) => a.type === 'Computer');
+  const nomes = nomesDestePc();
+  // pelo nome do computador, ou o mesmo aparelho que o app já reconheceu antes (mesmo que tenha mudado de nome)
+  const meu = pcs.find((a) => nomes.has(String(a.name || '').toLowerCase())) || (idDestePc && pcs.find((a) => a.id === idDestePc)) || null;
+  if (meu) { idDestePc = meu.id; return meu; }
+  if (idsDeAntes) {
+    const novo = pcs.find((a) => !idsDeAntes.has(a.id)) || null;
+    if (novo) idDestePc = novo.id;
+    return novo;
+  }
+  // O único computador da lista, com o Spotify aberto aqui. Se o app já conhece o Spotify deste PC e ele não está
+  // na lista, é porque ainda está carregando: o que está na lista é outro computador da conta, e o app espera.
+  return abertoAqui && pcs.length === 1 && !idDestePc ? pcs[0] : null;
+}
+// Pausado no meio de uma música, num computador que ainda está "na vez"? (no celular não conta;
+// música parada no começo ou no fim = a fila acabou, não é pausa)
+const paradoNoMeio = (player) => {
+  const posicao = player.progress_ms || 0;
+  return posicao > 3000 && (player.item.duration_ms || 0) - posicao > 3000;
+};
+function pausadoNoMeio(player, aparelhos) {
+  if (!player || player.is_playing || !player.item || !player.device || !paradoNoMeio(player)) return false;
+  const ap = aparelhos.find((a) => a.id === player.device.id);
+  return !!(ap && ap.is_active && ap.type === 'Computer');
+}
+// Pelo que o app viu na última conferência (há menos de um minuto), a música está tocando e ainda não acabou?
+// Se sim, não precisa perguntar de novo ao Spotify a cada pedido: o pedido entra na vez dele, como sempre.
+function tocandoPeloQueSei() {
+  const pl = estado.player;
+  if (!pl || !pl.tocando || !(pl.duracao > 0)) return false;
+  const idade = Date.now() - pl.quando;
+  return idade < 60000 && pl.progresso + idade < pl.duracao;
+}
+// Essa pausa foi o streamer que deu agora? Só conta se o app viu a música tocando há pouco: com ele por perto,
+// desde que a live começou (ou no máximo 4 horas); sem ele, na última meia hora. Assim, o que sobrou pausado de
+// antes não segura o pedido: nem a música de ontem que o Spotify mostra quando abre junto com o Windows.
+// O streamer pausou a música e, de tanto ficar pausado, o Spotify saiu da vez: pro app continua sendo pausa.
+const pausaLembrada = () => !estado.spotify.aparelho && pausaDe > 0 && pausaDe === tocouEm && pausaVale();
+function pausaVale() {
+  if (!tocouEm) return false;
+  const idade = Date.now() - tocouEm;
+  if (!streamerPorPerto()) return idade < TEMPOS_PLAY.pausaSemLive;
+  return presencaDesde > 0 && tocouEm >= presencaDesde - TEMPOS_PLAY.margemPresenca && idade < TEMPOS_PLAY.pausaNaLive;
+}
+
+// O Spotify demorou demais pra ficar pronto (PC ainda ligando, Spotify se atualizando): o app tenta de novo
+// sozinho, de minuto em minuto, até 3 vezes. Depois disso, só no próximo pedido. Devolve true se marcou a tentativa.
+let novaTentativa = null;
+let tentativasDeAbrir = 0;
+let tentouAbrirEm = 0;
+function tentarDeNovoDepois(o) {
+  if (novaTentativa) return true;
+  if (!recente(tentouAbrirEm, 10 * 60000)) tentativasDeAbrir = 0; // faz tempo: é outra história, a conta recomeça
+  if (tentativasDeAbrir >= 3) return false;
+  tentativasDeAbrir++;
+  tentouAbrirEm = Date.now();
+  novaTentativa = setTimeout(() => {
+    novaTentativa = null;
+    if (desligando || !(o.doStreamer || streamerPorPerto())) return;
+    abrindoSpotify = true; // o painel segue mostrando "Abrindo..." (sem piscar) até esta tentativa terminar
+    tocarSeParado({ mandou: o.mandou, doStreamer: o.doStreamer }).catch(() => {}).then(() => { if (!dandoPlay) abrindoSpotify = false; });
+  }, TEMPOS_PLAY.novaTentativa);
+  if (novaTentativa.unref) novaTentativa.unref();
+  return true;
+}
+
+// Dá o play no primeiro pedido da fila (ou no "preferido") se o Spotify estiver parado. Devolve true se deu o play.
+// o.mandou: o streamer mandou tocar (botão do painel ou do Stream Deck), então nem a pausa dele segura.
+// o.doStreamer: o pedido é do próprio streamer (vale mesmo com a live fora do ar).
+// Nunca devolve erro pra quem chamou: avisa no registro e devolve false.
+async function tocarSeParado(o) {
+  const { preferido, mandou, doStreamer } = o || {};
+  if (dandoPlay || !cfg.tocar_sozinho || !spotifyConectado() || Date.now() < pausaSpotifyAte) return false;
+  const proximo = () => (preferido && pedidos.find((p) => p.id === preferido && !p.pular)) || pedidos.find((p) => !p.pular) || null;
+  if (!proximo()) return false;
+  dandoPlay = true;
+  try {
+    // 1) o Spotify está mesmo parado?
+    const player = await spotify('GET', '/me/player');
+    if (player && player.is_playing) {
+      tocouEm = Date.now();
+      tentativasDeAbrir = 0;
+      playsSemTocar = 0;
+      if (!(estado.player && estado.player.tocando)) conferirPlayerEm(0); // o app estava com a foto antiga: atualiza já
+      return false; // tocando: o pedido entra quando a música atual estiver acabando, como sempre
+    }
+    const aparelhos = await aparelhosDoSpotify();
+    // Pausa de propósito: o app não toca por cima. Vale também se, de tanto ficar pausado (ou porque foi fechado),
+    // o Spotify saiu da vez: o app lembra que a última coisa que viu foi a pausa.
+    const pausado = pausadoNoMeio(player, aparelhos);
+    if (pausado) pausaDe = tocouEm;
+    const sumiuPausado = !player && pausaDe > 0 && pausaDe === tocouEm;
+    if (!mandou && (pausado || sumiuPausado) && pausaVale()) {
+      pausaVistaEm = Date.now();
+      if (Date.now() - avisouPausa > 10 * 60000) {
+        avisouPausa = Date.now();
+        log('⏸️ O Spotify está pausado no meio de uma música: os pedidos tocam quando você der play.');
+      }
+      return false;
+    }
+    // 2) acha o Spotify deste PC (se estiver fechado, abre e espera ele aparecer)
+    const abertoAqui = await spotifyAbertoNoPc();
+    let ap = escolherAparelho(aparelhos, abertoAqui);
+    if (!ap) {
+      const antes = abertoAqui ? null : new Set(aparelhos.map((a) => a.id));
+      if (abertoAqui) log('🎧 O Spotify ainda está carregando: esperando ele ficar pronto pra tocar o pedido...');
+      else if ((await abrirSpotify()) === false) {
+        // sem Spotify neste PC (quem ouve pelo navegador, pelo celular ou em outro computador): não tem o que abrir
+        if (!recente(avisouSemSpotify, 10 * 60000)) {
+          avisouSemSpotify = Date.now();
+          log('⚠️ Não achei o Spotify instalado neste PC: o app só dá o play sozinho no Spotify deste computador. Dê play no Spotify e os pedidos entram sozinhos.');
+        }
+        return false;
+      } else log('🎧 O Spotify está fechado: abrindo pra tocar o pedido...');
+      abrindoSpotify = true;
+      const limite = Date.now() + TEMPOS_PLAY.esperaAbrir;
+      while (!ap && Date.now() < limite && !desligando) {
+        await esperar(TEMPOS_PLAY.passo);
+        try {
+          ap = escolherAparelho(await aparelhosDoSpotify(), abertoAqui, antes);
+        } catch (e) {
+          if (e.semLogin || e.status === 429) throw e; // sem login ou o Spotify pediu pra ir devagar: para de insistir
+        }
+      }
+      if (!ap) {
+        if (tentarDeNovoDepois({ mandou, doStreamer })) log('⏳ O Spotify está demorando pra ficar pronto. O app tenta de novo sozinho daqui a 1 minuto.');
+        else log('⚠️ O Spotify não ficou pronto a tempo. Abra o Spotify e dê play em qualquer música.');
+        return false;
+      }
+      // enquanto o Spotify abria, alguém pode ter dado play na mão: aí segue o caminho normal
+      const agora = await spotify('GET', '/me/player').catch(() => null);
+      if (agora && agora.is_playing) { tocouEm = Date.now(); playsSemTocar = 0; conferirPlayerEm(0); return false; }
+    }
+    // 3) dá o play no pedido
+    const alvo = proximo();
+    if (!alvo) return false; // o pedido saiu da fila enquanto o Spotify abria
+    if (process.env.STREAMBEATS_TESTE_SEM_PLAY === '1') {
+      // só para testes: faz tudo, menos tocar de verdade
+      log(`🧪 (teste) Aqui o app daria o play em "${alvo.titulo}" no aparelho "${ap.name}".`);
+      return false;
+    }
+    // marca antes de mandar: se a conferência do player passar bem nessa hora, ela já reconhece o pedido
+    alvo.enviado = true;
+    alvo.enviadoEm = Date.now();
+    try {
+      for (let tentativa = 1; ; tentativa++) {
+        try {
+          await spotify('PUT', '/me/player/play', { params: { device_id: ap.id }, json: { uris: [alvo.uri] } });
+          break;
+        } catch (e) {
+          // a resposta pode ter se perdido no caminho com o comando já feito: se o pedido já está tocando, deu certo
+          if (!e.semLogin && (!e.status || e.status >= 500)) {
+            const pl = await spotify('GET', '/me/player').catch(() => null);
+            if (pl && pl.is_playing && pl.item && pl.item.uri === alvo.uri) break;
+          }
+          // o Spotify acabou de abrir e às vezes ainda não aceita comando: tenta mais duas vezes
+          if (tentativa >= 3 || ![404, 500, 502, 503].includes(e.status)) throw e;
+          await esperar(TEMPOS_PLAY.passo);
+        }
+      }
+    } catch (e) {
+      // não tocou: o pedido volta pra fila como estava (se foi tirado da fila enquanto isso, sai de vez)
+      if (alvo.pular) { const i = pedidos.indexOf(alvo); if (i >= 0) pedidos.splice(i, 1); } else { alvo.enviado = false; alvo.enviadoEm = 0; }
+      salvarFila();
+      throw e;
+    }
+    tocouEm = Date.now();
+    tentativasDeAbrir = 0;
+    // conta os plays que o Spotify aceitou sem a música começar (ver a música tocando zera a conta)
+    playsSemTocar = recente(playDoApp.em, TEMPOS_PLAY.semTocar) ? playsSemTocar + 1 : 1;
+    playDoApp = { uri: alvo.uri, em: Date.now(), repetirVisto: false };
+    if (ultimaUri === alvo.uri) ultimaUri = undefined; // a mesma música de antes: a próxima conferência tem que ver como música nova
+    salvarFila();
+    log(`▶️ O Spotify estava parado: o app deu o play em "${alvo.titulo}"` + (alvo.pedidoPor ? ` (pedida por ${alvo.pedidoPor})` : ''));
+    conferirPlayerEm(1500);
+    return true;
+  } catch (e) {
+    if (e.status === 403) log('⚠️ O Spotify recusou o play (' + e.message + '). A conta precisa ser Premium.');
+    else if (!e.semLogin && e.status !== 429) {
+      log('⚠️ Não consegui dar o play sozinho: ' + e.message);
+      // falha passageira (internet, Spotify fora do ar, aparelho que sumiu): o app tenta de novo sozinho daqui a 1 minuto
+      if ((!e.status || e.status === 404 || e.status >= 500) && tentarDeNovoDepois({ mandou, doStreamer })) log('⏳ O app tenta dar o play de novo daqui a 1 minuto.');
+    }
+    return false;
+  } finally {
+    dandoPlay = false;
+    abrindoSpotify = false;
+  }
+}
+
+// Chamado a cada conferência do player, com o que o Spotify acabou de responder.
+function depoisDeConferir(player) {
+  const confirmar = recente(confirmarEm, 2 * 60000);
+  const doStreamer = confirmarDoStreamer;
+  confirmarEm = 0;
+  confirmarDoStreamer = false;
+  if (!cfg.tocar_sozinho || (player && player.is_playing)) return;
+  // pausado no meio, neste PC: é pausa de quem está ouvindo (o app lembra dela mesmo se o Spotify sair da vez depois)
+  if (player && player.item && player.device && player.device.type === 'Computer' && paradoNoMeio(player)) pausaDe = tocouEm;
+  // 1) chegou pedido enquanto o app achava que estava tocando, mas o Spotify já tinha parado: dá o play
+  if (confirmar) { tocarDaquiAPouco({ doStreamer }, false); return; }
+  // 2) a música acabou (ou foi pulada) e o Spotify ficou parado, com pedido esperando: continua no próximo
+  continuarSeParou(player);
+}
+// Dá o play daqui a pouco, se ainda fizer sentido. A espera é porque, na troca de música, o Spotify aparece parado
+// por um instante: dar o play nessa hora cortaria a música que estava começando.
+// soSeAberto: não abre o Spotify por conta própria (quem fechou pode querer silêncio).
+let playMarcado = null;
+function tocarDaquiAPouco(o, soSeAberto) {
+  if (playMarcado) return;
+  playMarcado = setTimeout(async () => {
+    playMarcado = null;
+    try {
+      if (desligando || !(o.doStreamer || streamerPorPerto())) return;
+      if (soSeAberto && !(await spotifyAbertoNoPc())) return;
+      await tocarSeParado(o);
+    } catch { /* fica pro próximo pedido */ }
+  }, TEMPOS_PLAY.continuarEspera);
+  if (playMarcado.unref) playMarcado.unref();
+}
+// O Spotify aceitou o play, mas a música não começou (o app não viu tocar depois)? Com 2 plays assim seguidos o app
+// para de insistir por conta própria; com 3, nem pedido novo insiste, por 10 minutos. O play do painel vale sempre,
+// e ver a música tocando zera a conta.
+const semTocar = (quantos) => playsSemTocar >= quantos && recente(playDoApp.em, TEMPOS_PLAY.semTocar);
+// O play do app toca uma música só. Com o "repetir" do Spotify ligado, ela ficaria voltando sem parar: o app
+// desliga o repetir (só depois de um play que ele mesmo deu, e uma vez só por play).
+function conferirRepetir(player) {
+  if (playDoApp.repetirVisto || !player || !player.item) return;
+  if (player.item.uri !== playDoApp.uri || !recente(playDoApp.em, 2 * 60000)) { playDoApp.repetirVisto = true; return; }
+  if (!player.is_playing) return; // ainda não começou: olha de novo na próxima conferência
+  playDoApp.repetirVisto = true;
+  if (!player.repeat_state || player.repeat_state === 'off') return;
+  spotify('PUT', '/me/player/repeat', { params: { state: 'off' } })
+    .then(() => log('🔁 O "repetir" do Spotify estava ligado: o app desligou, pra música pedida não ficar voltando.'))
+    .catch(() => { /* não deu: segue sem mexer */ });
+}
+// A música acabou (ou foi pulada) e o Spotify ficou parado, com pedido esperando na fila do app: o app dá o play
+// no próximo, sem esperar alguém pedir outra música. Só com o streamer por perto, só se o app viu música tocando
+// agora há pouco (a fila que sobrou de ontem não começa sozinha) e uma vez por parada. Se o Spotify foi FECHADO,
+// o app não abre de novo por conta própria (quem fechou pode querer silêncio): o próximo pedido abre.
+let continuouDesde = 0; // o "tocouEm" da última parada que o app já tratou
+function continuarSeParou(player) {
+  if (!tocouEm || tocouEm === continuouDesde || !recente(tocouEm, TEMPOS_PLAY.continuar)) return;
+  if (player) {
+    if (!player.item) return; // tocando outra coisa que o app não conhece (podcast, anúncio)
+    const posicao = player.progress_ms || 0;
+    if (posicao > 1000) {
+      // no finzinho: o Spotify ainda vai trocar de música, a próxima conferência vê. No meio: é pausa, o app não mexe.
+      if ((player.item.duration_ms || 0) - posicao > 3000) continuouDesde = tocouEm;
+      return;
+    }
+  }
+  if (!pedidos.some((p) => !p.pular) || !streamerPorPerto()) return;
+  continuouDesde = tocouEm;
+  if (semTocar(2)) {
+    // o app já deu o play duas vezes e a música não começou: insistir só gastaria consulta ao Spotify
+    if (!recente(avisouSemTocar, TEMPOS_PLAY.semTocar)) {
+      avisouSemTocar = Date.now();
+      log('⚠️ O Spotify aceitou o play, mas a música não começou. Dê play no Spotify (ou veja se ele mostra algum aviso).');
+    }
+    return;
+  }
+  tocarDaquiAPouco({}, true);
+}
+
+// Um pedido acabou de entrar na fila. doStreamer: foi o próprio streamer (painel, aprovação, Stream Deck ou ele no chat).
+// mandou: o streamer mandou tocar agora (botão de play ou "tocar agora"): nem a pausa dele segura.
+function pedirPlay(doStreamer, preferido, mandou) {
+  if (!cfg.tocar_sozinho || !spotifyConectado()) return;
+  if (mandou) { tocarSeParado({ preferido, mandou: true, doStreamer: true }).catch(() => {}); return; }
+  const podeTocar = doStreamer || streamerPorPerto();
+  if (tocandoPeloQueSei()) {
+    // Já está tocando (pelo que o app viu agora há pouco): o pedido entra na vez dele, sem gastar outra consulta.
+    // Se a próxima conferência mostrar que o Spotify já tinha parado, aí o app dá o play.
+    if (podeTocar) {
+      if (!recente(confirmarEm, 2 * 60000)) confirmarDoStreamer = false;
+      confirmarDoStreamer = confirmarDoStreamer || !!doStreamer;
+      confirmarEm = Date.now();
+    }
+    return;
+  }
+  if (podeTocar) {
+    // acabou de conferir que está pausado de propósito: não pergunta de novo ao Spotify a cada pedido.
+    // E se o Spotify vem aceitando o play sem a música começar, o app também não insiste a cada pedido.
+    if (!recente(pausaVistaEm, 20000) && !semTocar(3)) tocarSeParado({ preferido, doStreamer }).catch(() => {});
+    return;
+  }
+  // Pedido do chat com a live fora do ar: o app não liga o som sozinho. Se a live começar logo, aí ele dá o play.
+  const primeiro = !recente(pedidoEsperando, TEMPOS_PLAY.pedidoEspera);
+  pedidoEsperando = Date.now();
+  if (primeiro) {
+    log(estado.aoVivo === null && !obsSabe()
+      ? '⏳ Chegou pedido, mas o app não sabe se a live está no ar. Entre na Twitch (passo 3 da Sincronização) ou dê play no Spotify.'
+      : '⏳ Chegou pedido com a live fora do ar: o app dá o play sozinho quando a live começar.');
+  }
+  conferirLiveLogo();
+}
+// A live apareceu: se um pedido do chat estava esperando por isso, o app dá o play agora.
+function presencaChegou() {
+  const desde = pedidoEsperando;
+  pedidoEsperando = 0;
+  if (recente(desde, TEMPOS_PLAY.pedidoEspera)) tocarSeParado().catch(() => {});
+}
+// A Twitch demora um pouco pra avisar que a live começou. Com pedido esperando, o app confere de 20 em 20 s (por 2 minutos).
+let timerLive = null;
+function conferirLiveLogo() {
+  if (timerLive || estado.aoVivo !== false) return;
+  const passo = async (falta) => {
+    timerLive = null;
+    await verificarAoVivo();
+    if (pedidoEsperando && estado.aoVivo === false && falta > 1) timerLive = setTimeout(passo, TEMPOS_PLAY.conferirLive, falta - 1);
+  };
+  timerLive = setTimeout(passo, 0, 6);
 }
 
 async function pular() {
@@ -896,6 +1356,11 @@ async function tocarAgora(id) {
   const p = pedidos.find((x) => x.id === id);
   if (!p || p.enviado) return 'Essa já é a próxima.';
   moverPara(id, primeiraPosicaoLivre());
+  // Spotify parado (fechado ou sem aparelho na vez): o app abre e dá o play nesse pedido
+  if (cfg.tocar_sozinho && !estado.spotify.aparelho && !(estado.player && estado.player.tocando)) {
+    pedirPlay(true, id, true);
+    return '🎧 O Spotify está parado: o app vai dar o play no pedido.';
+  }
   if (pedidos.some((x) => x.enviado)) return 'Vai tocar logo depois da que já está a caminho no Spotify.';
   await pular();
   return null;
@@ -1031,6 +1496,8 @@ async function atualizarPlayer() {
       ultimaReconferenciaSpotify = Date.now();
       await verificarSpotify();
     }
+    if (player && player.is_playing) { tocouEm = Date.now(); playsSemTocar = 0; tentativasDeAbrir = 0; } // o play sozinho usa isso pra saber se uma pausa é de agora
+    conferirRepetir(player);
     const dev = player && player.device;
     estado.spotify.aparelho = dev ? dev.name : null;
     estado.spotify.volume = dev && typeof dev.volume_percent === 'number' ? dev.volume_percent : null;
@@ -1051,6 +1518,7 @@ async function atualizarPlayer() {
       await aoTrocarMusica(item);
     }
     await alimentarSpotify();
+    depoisDeConferir(player); // o Spotify parou com pedido esperando? (play sozinho)
   } finally {
     atualizando = false;
   }
@@ -1415,6 +1883,7 @@ function conectarTwitch(canal, aoMensagem, login, token, aoStatus) {
   let buffer = '';
   let conectado = false;
   let ultimoDado = 0; // quando chegou a última coisa do chat (mensagem, PING, PONG...)
+  let avisouErro = 0; // quando avisou do último erro de conexão
   const status = (v) => { conectado = v; if (aoStatus) aoStatus(v, login); };
   const enviar = (l) => { if (sock && !sock.destroyed) sock.write(l + '\r\n'); };
 
@@ -1443,7 +1912,13 @@ function conectarTwitch(canal, aoMensagem, login, token, aoStatus) {
       buffer = linhas.pop();
       for (const l of linhas) if (l) tratar(l);
     });
-    este.on('error', (e) => log('Erro na conexão com o chat da Twitch: ' + e.message));
+    este.on('error', (e) => {
+      // sem internet a tentativa é de 5 em 5 segundos: avisa uma vez por minuto, pra não encher o registro
+      if (Date.now() - avisouErro < 60000) return;
+      avisouErro = Date.now();
+      const semInternet = ['ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH', 'ECONNREFUSED', 'ETIMEDOUT', 'ECONNRESET'].includes(e.code);
+      log(semInternet ? '⚠️ Sem conexão com o chat da Twitch (internet fora do ar?). O app continua tentando sozinho.' : 'Erro na conexão com o chat da Twitch: ' + e.message);
+    });
     este.on('close', () => {
       if (parado || este !== sock) return; // conexão velha: só a atual pode agendar a reconexão (nunca duas ao mesmo tempo)
       if (conectado) log('🔌 Desconectado do chat. Tentando de novo em 5 segundos...');
@@ -1502,6 +1977,7 @@ function conectarTwitch(canal, aoMensagem, login, token, aoStatus) {
         if (!conectado) {
           log(`💬 Lendo o chat de #${canal}` + (login ? ` (respondendo como ${login})` : ''));
           status(true);
+          avisouErro = 0; // conectou: se cair de novo, avisa na hora
         }
         break;
       case 'NOTICE':
@@ -1653,7 +2129,11 @@ async function verificarAoVivo() {
     const estava = estado.aoVivo;
     estado.aoVivo = !!(d && Array.isArray(d.data) && d.data.some((s) => s.type === 'live'));
     // a live acabou de começar (ou o app abriu com ela no ar): se for uma live nova, o histórico recomeça
-    if (estado.aoVivo && estava !== true) comecarHistoricoDeLiveNova();
+    if (estado.aoVivo) marcarPresenca();
+    if (estado.aoVivo && estava !== true) {
+      comecarHistoricoDeLiveNova();
+      presencaChegou(); // pedido do chat que chegou com a live (ainda) fora do ar: agora o app dá o play
+    }
     if (estado.aoVivo !== estava) adiantarPlayer();
   } catch {
     // sem internet ou a Twitch não respondeu: fica como estava e tenta de novo daqui a pouco
@@ -1707,7 +2187,9 @@ async function reverificarSpotify() {
   }
   await atualizarPlayer();
   log('🔄 Spotify conferido pelo painel.');
-  if (!estado.spotify.aparelho) return { conectado: true, mensagem: 'Spotify conectado, mas fechado no PC: abra o Spotify e dê play.' };
+  if (!estado.spotify.aparelho) {
+    return { conectado: true, mensagem: cfg.tocar_sozinho ? '✅ Spotify conectado. Ele está parado: o app abre e dá o play quando chegar um pedido.' : 'Spotify conectado, mas fechado no PC: abra o Spotify e dê play.' };
+  }
   return { conectado: true, mensagem: '✅ Spotify funcionando.' };
 }
 
@@ -1886,6 +2368,9 @@ async function cmdPedir(msg, arg, mod, opcoes) {
   const pos = inserirNaFila(p);
   responder(msg, `🎵 "${f.titulo}" entrou na fila (posição ${pos}).` + (prioridade ? ' ⚡ Furou a fila!' : ''));
   await alimentarSpotify();
+  // Spotify parado? O app dá o play sozinho (sem segurar os outros comandos do chat enquanto o Spotify abre).
+  // Pedido do painel ou do próprio streamer no chat vale sempre; o dos viewers, só com a live no ar ou o OBS aberto.
+  pedirPlay(!!msg.teste || msg.badges.has('broadcaster'));
   return true;
 }
 
@@ -2077,6 +2562,9 @@ function compararVersao(a, b) {
   for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1;
   return 0;
 }
+const ESPERAS_ATUALIZACAO_MS = [60000, 5 * 60000, 15 * 60000];
+let tentativasAtualizacao = 0;
+let novaTentativaAtualizacao = null;
 async function procurarAtualizacao(avisar) {
   if (!GITHUB_REPO) return;
   try {
@@ -2084,7 +2572,7 @@ async function procurarAtualizacao(avisar) {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'StreamBeats-app' },
       signal: AbortSignal.timeout(10000),
     });
-    if (r.status === 404) { estado.atualizacao = { versao: VERSAO, nova: false }; return; }
+    if (r.status === 404) { estado.atualizacao = { versao: VERSAO, nova: false }; tentativasAtualizacao = 0; return; }
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
     const versao = String(d.tag_name || '').replace(/^v/i, '');
@@ -2095,9 +2583,16 @@ async function procurarAtualizacao(avisar) {
       urlExe: exe ? exe.browser_download_url : null, urlSha: sha ? sha.browser_download_url : null, pagina: d.html_url,
     };
     if (estado.atualizacao.nova && avisar !== false) log(`⬆️ Nova versão do StreamBeats disponível: v${versao}`);
+    tentativasAtualizacao = 0;
   } catch (e) {
     estado.atualizacao = { ...(estado.atualizacao || {}), erro: 'Não consegui procurar atualizações agora.' };
-    log('⚠️ Não consegui procurar atualizações: ' + e.message);
+    const motivo = /fetch failed/i.test(e.message) ? 'sem internet agora' : e.name === 'TimeoutError' || e.name === 'AbortError' ? 'o GitHub não respondeu' : e.message;
+    log('⚠️ Não consegui procurar atualizações: ' + motivo);
+    // ligou o PC sem internet? tenta de novo em 1, 5 e 15 minutos, em vez de esperar as 6 horas
+    if (!novaTentativaAtualizacao && tentativasAtualizacao < ESPERAS_ATUALIZACAO_MS.length) {
+      novaTentativaAtualizacao = setTimeout(() => { novaTentativaAtualizacao = null; procurarAtualizacao(); }, ESPERAS_ATUALIZACAO_MS[tentativasAtualizacao++]);
+      if (novaTentativaAtualizacao.unref) novaTentativaAtualizacao.unref();
+    }
   }
 }
 async function aplicarAtualizacao() {
@@ -2254,7 +2749,7 @@ function estadoParaPainel() {
     redirects: { spotify: SPOTIFY_REDIRECT, twitch: TWITCH_REDIRECT },
     urlOverlay: URL_OVERLAY,
     pasta: PASTA,
-    spotify: { ...estado.spotify, conectado: spotifyConectado() && estado.spotify.conectado },
+    spotify: { ...estado.spotify, conectado: spotifyConectado() && estado.spotify.conectado, pausaLembrada: pausaLembrada(), abrindo: (abrindoSpotify || !!novaTentativa) && pedidos.some((p) => !p.pular) },
     podeCriarPlaylist: podeCriarPlaylist(),
     chat: estado.chat,
     twitchLogado: !!(tokens.twitch && tokens.twitch.client_id === cfg.twitch_client_id),
@@ -2310,7 +2805,20 @@ async function acaoDoPainel(a) {
   const id = Number(a.id);
   switch (a.tipo) {
     case 'tocar-pausar':
-      await spotify('PUT', estado.player && estado.player.tocando ? '/me/player/pause' : '/me/player/play');
+      // Spotify parado (fechado ou sem aparelho na vez) e tem pedido esperando: o app abre o Spotify e dá o play nele
+      if (cfg.tocar_sozinho && !estado.spotify.aparelho && !(estado.player && estado.player.tocando) && pedidos.some((p) => !p.pular)) {
+        pedirPlay(true, undefined, true);
+        return '🎧 O Spotify está parado: o app vai dar o play no pedido.';
+      }
+      try {
+        await spotify('PUT', estado.player && estado.player.tocando ? '/me/player/pause' : '/me/player/play');
+      } catch (e) {
+        // Pausado há muito tempo, o Spotify "esquece" o player e recusa o play: manda direto pro Spotify deste PC.
+        if (e.status !== 404 || (estado.player && estado.player.tocando)) throw e;
+        const ap = escolherAparelho(await aparelhosDoSpotify(), await spotifyAbertoNoPc());
+        if (!ap) throw new Error('O Spotify não está aberto neste PC. Abra o Spotify e dê play em qualquer música.');
+        await spotify('PUT', '/me/player/play', { params: { device_id: ap.id } });
+      }
       conferirPlayerEm(600);
       return null;
     case 'voltar':
@@ -2368,6 +2876,7 @@ async function acaoDoPainel(a) {
       log(`✅ Aprovada: ${p.titulo}`);
       falarNoChat(`✅ @${p.pedidoPor} sua música "${p.titulo}" foi aprovada! Posição ${pos}.`);
       await alimentarSpotify();
+      pedirPlay(true); // Spotify parado? o app dá o play
       return null;
     }
     case 'recusar': {
@@ -2764,7 +3273,14 @@ function iniciarServidor() {
           return res.end(htmlDoPainel());
         }
 
-        if (u.pathname === '/overlay/estado') return json(res, 200, estadoParaOverlay());
+        if (u.pathname === '/overlay/estado') {
+          // o overlay do OBS conta se o OBS está transmitindo (as miniaturas do painel, com demo=1, não contam;
+          // nem uma página de outro site aberta no navegador, tentando se passar pelo overlay)
+          const demo = u.searchParams.get('demo') === '1' || /[?&]demo=1/.test(String(req.headers.referer || ''));
+          const deFora = ['cross-site', 'same-site'].includes(String(req.headers['sec-fetch-site'] || '').toLowerCase());
+          if (!demo && !deFora) overlayPerguntou(u.searchParams.get('obs'));
+          return json(res, 200, estadoParaOverlay());
+        }
         if (u.pathname === '/overlay-sw.js') {
           res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
           return res.end(OVERLAY_SW);
@@ -3363,7 +3879,7 @@ module.exports = {
     get tocandoAgora() { return tocandoAgora; }, get historico() { return historico; },
     get earrapeAte() { return earrapeAte; },
     // correções da revisão (vigia do chat, tempo limite, recuperação, gravação segura)
-    atualizarPlayer, verificarSpotify, reconectarChat, recuperarTwitch, reverificarTwitch,
+    atualizarPlayer, verificarSpotify, reconectarChat, recuperarTwitch, reverificarTwitch, buscarComTempo,
     gravarSeguro, lerJsonComBackup, carregarConfig, carregarFila,
     get cfg() { return cfg; }, get irc() { return irc; },
     // histórico por live, login da Twitch de hora em hora, pedidos abertos/fechados salvos
@@ -3380,5 +3896,14 @@ module.exports = {
     scriptDaBandeja, iniciarBandeja, pararBandeja, reiniciarBandeja, get bandejaPronta() { return bandejaPronta; }, get temProcessoDaBandeja() { return !!bandeja; },
     pngDoIcone, textoPs, lerAtalho, alvoDoInicio, assinaturaInicio, atalhoInicio, estadoDoInicio, desativadoNoRegistro,
     ligarInicioComWindows, desligarInicioComWindows, conferirInicioComWindows, definirInicioDesativado: (v) => { inicioDesativado = !!v; },
+    // play sozinho
+    tocarSeParado, pedirPlay, presencaChegou, escolherAparelho, pausadoNoMeio, pausaVale, overlayPerguntou, caminhoDoSpotify, TEMPOS_PLAY,
+    definirAbrirSpotify: (fn) => { abrirSpotify = fn; }, definirSpotifyAberto: (fn) => { spotifyAbertoNoPc = fn; },
+    get abrirSpotify() { return abrirSpotify; }, definirWindowsAbreSpotify: (fn) => { windowsAbreSpotify = fn; },
+    get playsSemTocar() { return playsSemTocar; }, get idDestePc() { return idDestePc; }, buscarMusica, conferirRepetir,
+    zerarPresenca: () => { overlayVistoEm = 0; obsNoArEm = 0; obsSabeEm = 0; presencaDesde = 0; presencaVistaEm = 0; tocouEm = 0; pedidoEsperando = 0; avisouPausa = 0; pausaVistaEm = 0; continuouDesde = 0; pausaDe = 0; confirmarEm = 0; tentativasDeAbrir = 0; clearTimeout(novaTentativa); novaTentativa = null; confirmarDoStreamer = false; obsParouEm = 0; playsSemTocar = 0; playDoApp = { uri: null, em: 0, repetirVisto: true }; avisouSemTocar = 0; avisouSemSpotify = 0; idDestePc = null; tentouAbrirEm = 0; clearTimeout(playMarcado); playMarcado = null; },
+    definirTocouEm: (q) => { tocouEm = q; }, get tocouEm() { return tocouEm; }, definirPresencaDesde: (q) => { presencaDesde = q; presencaVistaEm = Date.now(); },
+    get streamerPorPerto() { return streamerPorPerto(); }, get pedidoEsperando() { return pedidoEsperando; }, get dandoPlay() { return dandoPlay; },
+    definirPedidos: (l) => { pedidos = l; }, definirUltimaUri: (u) => { ultimaUri = u; }, get ultimaUri() { return ultimaUri; },
   },
 };

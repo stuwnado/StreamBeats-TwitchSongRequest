@@ -472,6 +472,8 @@
   .live-opcao[aria-checked="true"] .marca-radio { border-color: var(--roxo-claro); box-shadow: inset 0 0 0 2px #1d1830, inset 0 0 0 8px var(--roxo-claro); }
   .qtd-live { color: var(--suave); font-variant-numeric: tabular-nums; }
   .dica.uma-linha { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #inicioDica:empty { display: none; }
+  #inicioDica:not(:empty) { margin: 6px 0 14px; }
 
   /* overlay: miniatura do overlay real */
   .opcoes-overlay { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
@@ -984,10 +986,11 @@
           </details>
 
           <details class="bloco" open id="secInicio">
-            <summary class="bloco-titulo"><i class="ic" data-ic="power"></i>Abrir com o Windows<i class="ic seta" data-ic="seta"></i></summary>
+            <summary class="bloco-titulo"><i class="ic" data-ic="power"></i>Automático<i class="ic seta" data-ic="seta"></i></summary>
             <div class="corpo">
               <label class="check"><input type="checkbox" id="inicioWindows"><span>Abrir o StreamBeats junto com o Windows<small>Ele abre sozinho quando você liga o PC, sem janela: fica só o ícone perto do relógio.</small></span></label>
               <small class="dica" id="inicioDica"></small>
+              <label class="check"><input type="checkbox" name="tocar_sozinho"><span>Abrir o Spotify e dar o play sozinho<small>Chegou um pedido e o Spotify está fechado ou parado? O app abre o Spotify e toca o pedido, sem você clicar em nada. Pedido do chat só liga o som com a live no ar.</small></span></label>
             </div>
           </details>
         </div>
@@ -1018,7 +1021,7 @@
               <h2><i class="ic" data-ic="help"></i>Bom saber</h2>
               <ul class="passos">
                 <li>Os cartões do canto esquerdo mostram a Twitch e o Spotify (verde, amarelo, cinza ou vermelho). Clique num deles pra conferir a conexão; se o login não valer mais, abre a Sincronização.</li>
-                <li>O Spotify precisa ser <b>Premium</b> e estar tocando no PC. Dê play numa playlist antes da live: quando os pedidos acabam, o Spotify volta pra ela sozinho.</li>
+                <li>O Spotify precisa ser <b>Premium</b>, mas não precisa estar aberto: quando chega um pedido, o app abre o Spotify e toca sozinho. Quer música entre os pedidos? Dê play numa playlist: quando eles acabam, o Spotify volta pra ela.</li>
                 <li><b>Fechar esta janela não desliga o app.</b> Os pedidos continuam funcionando. Pra ver o painel de novo, clique no ícone do StreamBeats perto do relógio (ou abra o app outra vez). Pra desligar de verdade: botão <b>Desligar</b>, no topo.</li>
                 <li>A fila fica salva: se o app fechar ou o PC reiniciar, os pedidos continuam lá.</li>
                 <li>Deu algum problema? O arquivo <code>registro.log</code> nesta pasta guarda tudo que aconteceu: <code id="pasta"></code></li>
@@ -1768,10 +1771,13 @@ function desenharStatus(e) {
   else if (e.twitch.aoVivo === true) pintar('#stTwitch', 'verde', 'Ao vivo', canal, 'A live está no ar.');
   else if (e.twitch.aoVivo === false) pintar('#stTwitch', 'cinza', 'Offline', canal, 'Lendo o chat. A live não está no ar.');
   else pintar('#stTwitch', 'cinza', 'Conectado', canal, 'Lendo o chat. Pra saber se a live está no ar, entre na Twitch (passo 3 da Sincronização).');
-  // Spotify: verde = tocando · amarelo = pausado · vermelho = fechado ou desconectado
+  // Spotify: verde = tocando · amarelo = pausado · cinza = parado (o app dá o play no próximo pedido) · vermelho = fechado ou desconectado
   const nome = 'Spotify: ' + (e.spotify.usuario || 'conectado');
   if (!e.spotify.conectado) pintar('#stSpotify', 'vermelho', 'Desconectado', 'Spotify', e.spotify.erro || 'O Spotify não está conectado.');
   else if (e.spotify.premium === false) pintar('#stSpotify', 'vermelho', 'Sem Premium', nome, 'Essa conta não é Premium: o Spotify só deixa adicionar na fila com Premium.');
+  else if (!e.spotify.aparelho && c.tocar_sozinho && e.spotify.abrindo) pintar('#stSpotify', 'cinza', 'Abrindo...', nome, 'O app está abrindo o Spotify pra tocar o pedido.');
+  else if (!e.spotify.aparelho && c.tocar_sozinho && e.spotify.pausaLembrada) pintar('#stSpotify', 'amarelo', 'Pausado', nome, 'Você pausou a música: os pedidos tocam quando você der play.');
+  else if (!e.spotify.aparelho && c.tocar_sozinho) pintar('#stSpotify', 'cinza', 'Em espera', nome, 'O Spotify está fechado ou parado. Quando chegar um pedido, o app abre e dá o play sozinho.');
   else if (!e.spotify.aparelho) pintar('#stSpotify', 'vermelho', 'Desconectado', 'Spotify fechado', 'Abra o Spotify no PC e dê play em qualquer música.');
   else if (e.player && e.player.tocando) pintar('#stSpotify', 'verde', 'Tocando', nome, '');
   else pintar('#stSpotify', 'amarelo', 'Pausado', nome, '');
@@ -1807,7 +1813,10 @@ function desenhar() {
   $('#tExplicita').hidden = !(t && t.explicita);
   $('#tArtista').textContent = t ? (t.artistas || '')
     : !conectado ? 'Conecte o Spotify na aba Configuração.'
-    : e.spotify.aparelho ? 'Dê play no Spotify ou peça uma música no chat.' : 'Abra o Spotify e dê play em qualquer música pra ativar o player.';
+    : e.spotify.aparelho ? 'Dê play no Spotify ou peça uma música no chat.'
+    : c.tocar_sozinho && e.spotify.abrindo ? 'Abrindo o Spotify pra tocar o pedido...'
+    : c.tocar_sozinho && e.spotify.pausaLembrada ? 'Você pausou a música: os pedidos tocam quando você der play.'
+    : c.tocar_sozinho ? 'Peça uma música: o app abre o Spotify e dá o play sozinho.' : 'Abra o Spotify e dê play em qualquer música pra ativar o player.';
   if (mudou('tChips', t)) $('#tChips').innerHTML = t ? chipsDe(t, true) : '';
   const capa = $('#capa');
   if (t && t.imagem) { capa.classList.remove('vazia'); capa.style.backgroundImage = `url("${t.imagem}")`; }
@@ -1840,7 +1849,8 @@ function desenhar() {
   $('#volumeBox').style.display = conectado && e.spotify.suportaVolume ? '' : 'none';
   if (Date.now() - mexendoVolume > 3000 && e.spotify.volume != null) { $('#volume').value = e.spotify.volume; pintarVolume(); }
   $('#votos').textContent = e.votos.precisa && e.votos.atual ? `${e.votos.atual}/${e.votos.precisa} votos para pular` : '';
-  $('#aparelho').textContent = conectado && t && !e.spotify.aparelho ? '⚠️ Abra o Spotify e dê play para ativar o player.' : '';
+  $('#aparelho').textContent = !(conectado && t && !e.spotify.aparelho) ? ''
+    : c.tocar_sozinho ? '⚠️ O Spotify parou. No próximo pedido o app abre e dá o play.' : '⚠️ Abra o Spotify e dê play para ativar o player.';
   $('#earrapeInfo').textContent = e.earrapeAtivo ? '🔊 Earrape rolando!' : '';
   $('.linha-info').hidden = !($('#votos').textContent || $('#aparelho').textContent || $('#earrapeInfo').textContent);
   $('#tNome').title = $('#tNome').textContent;
